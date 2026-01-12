@@ -1,6 +1,5 @@
 from typing import Tuple, Type
 
-from e2xgrader_base.cells.e2xgrader import set_e2xgrader_metadata_value
 from nbconvert.exporters.exporter import ResourcesDict
 from nbformat.notebooknode import NotebookNode
 from nbgrader.preprocessors import ClearSolutions
@@ -29,6 +28,8 @@ class DiagramCellPreprocessor:
         """
 
         #todo: reset input here
+        if cell.attachments.get("diagram.png"):
+            del cell.attachments["diagram.png"]
 
         return cell, resources
 
