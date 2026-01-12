@@ -1,0 +1,8 @@
+{
+  "jupyter.lab.shortcuts": [],
+  "title": "@e2xgrader/diagram-cell",
+  "description": "@e2xgrader/diagram-cell settings.",
+  "type": "object",
+  "properties": {},
+  "additionalProperties": false
+}
