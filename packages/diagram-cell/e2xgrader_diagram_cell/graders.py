@@ -15,11 +15,10 @@ class DiagramGrader(BaseGrader):
     ) -> Tuple[Optional[float], float]:
         max_points = float(cell.metadata.get("nbgrader", {}).get("points"))
 
-        #todo: determine grade here
+        # todo: determine grade here
 
         # Default to manual grading (None)
         return None, max_points
-
 
 
 diagram_grader: Tuple[str, BaseGrader] = ("diagram", DiagramGrader())

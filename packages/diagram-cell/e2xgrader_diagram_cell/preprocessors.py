@@ -6,7 +6,6 @@ from nbgrader.preprocessors import ClearSolutions
 
 
 class DiagramCellPreprocessor:
-
     @staticmethod
     def clear_solutions(
         preprocessor: ClearSolutions,
@@ -27,7 +26,7 @@ class DiagramCellPreprocessor:
             Tuple[NotebookNode, ResourcesDict]: The preprocessed cell and resources.
         """
 
-        #todo: reset input here
+        # todo: reset input here
         if cell.attachments.get("diagram.png"):
             del cell.attachments["diagram.png"]
 
