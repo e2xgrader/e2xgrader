@@ -3,6 +3,28 @@
   "title": "@e2xgrader/diagram-cell",
   "description": "@e2xgrader/diagram-cell settings.",
   "type": "object",
-  "properties": {},
+  "properties": {
+    "drawDomain": {
+      "title": "drawDomain",
+      "description": "The URL of the diagram editor",
+      "type": "string",
+      "default": "https://embed.diagrams.net/"
+    },
+    "drawOrigin": {
+      "title": "drawOrigin URL",
+      "description": "The URL of the origin of the diagram editor",
+      "type": "string",
+      "default": "https://embed.diagrams.net/"
+    },
+    "drawLibs": {
+      "title": "Diagram Libraries",
+      "description": "Libraries that are active by default. If empty standard libraries are active.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": []
+    }
+  },
   "additionalProperties": false
 }
