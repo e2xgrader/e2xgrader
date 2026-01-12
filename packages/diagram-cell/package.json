@@ -108,11 +108,7 @@
                 "bundled": false,
                 "singleton": true
             }
-        },
-        "disabledExtensions": [
-            "@e2xgrader/cell-registry:cell-factory",
-            "@jupyter/nbgrader"
-        ]
+        }
     },
     "eslintIgnore": [
         "node_modules",
