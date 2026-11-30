@@ -1,0 +1,6 @@
+# Workspace root (not a package itself).
+# uv resolves all members together into one uv.lock and installs them into one .venv.
+# The `e2xgrader` metapackage lives in packages/e2xgrader like every other member.
+
+[tool.uv.workspace]
+members = ["packages/*"]

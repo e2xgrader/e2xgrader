@@ -1,0 +1,21 @@
+# Repo-wide ignores. Package-specific entries live in packages/*/.gitignore.
+
+# Environments and dependencies
+.venv/
+node_modules/
+.yarn/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Logs and caches
+*.log
+.eslintcache
+.stylelintcache
+
+# Editors / OS
+.idea/
+.vscode/
+.DS_Store
