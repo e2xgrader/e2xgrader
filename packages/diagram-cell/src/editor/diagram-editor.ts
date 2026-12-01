@@ -174,12 +174,7 @@ export namespace DiagramEditor {
   }
 
   type DiagramMessageEvent =
-    | 'configure'
-    | 'init'
-    | 'autosave'
-    | 'export'
-    | 'save'
-    | 'exit';
+    'configure' | 'init' | 'autosave' | 'export' | 'save' | 'exit';
 
   export interface IDiagramMessage {
     event: DiagramMessageEvent;
