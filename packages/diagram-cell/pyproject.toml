@@ -1,0 +1,98 @@
+[build-system]
+requires = ["hatchling>=1.5.0", "jupyterlab>=4.0.0,<5", "hatch-nodejs-version>=0.3.2"]
+build-backend = "hatchling.build"
+
+[project]
+name = "e2xgrader_diagram_cell"
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+classifiers = [
+    "Framework :: Jupyter",
+    "Framework :: Jupyter :: JupyterLab",
+    "Framework :: Jupyter :: JupyterLab :: 4",
+    "Framework :: Jupyter :: JupyterLab :: Extensions",
+    "Framework :: Jupyter :: JupyterLab :: Extensions :: Prebuilt",
+    "License :: OSI Approved :: BSD License",
+    "Programming Language :: Python",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+]
+dependencies = [
+    "e2xgrader_core"
+]
+dynamic = ["version", "description", "authors", "urls", "keywords"]
+
+
+[project.entry-points."e2xgrader.cell.filters"]
+diagram_filter = "e2xgrader_diagram_cell.filters:diagram_filter"
+
+[project.entry-points."e2xgrader.cell.graders"]
+diagram_grader = "e2xgrader_diagram_cell.graders:diagram_grader"
+
+[project.entry-points."e2xgrader.cell.preprocessors"]
+diagram_preprocessor = "e2xgrader_diagram_cell.preprocessors:diagram_preprocessor"
+
+[tool.hatch.version]
+source = "nodejs"
+
+[tool.hatch.metadata.hooks.nodejs]
+fields = ["description", "authors", "urls", "keywords"]
+
+[project.entry-points."jupyterlab.locale"]
+e2xgrader_diagram_cell = "e2xgrader_diagram_cell"
+
+[tool.hatch.build.targets.sdist]
+artifacts = [
+    "e2xgrader_diagram_cell/labextension",
+    "e2xgrader_diagram_cell/locale/**/*.json",
+    "e2xgrader_diagram_cell/locale/**/*.mo"
+]
+exclude = [".github", "binder"]
+
+[tool.hatch.build.targets.wheel.shared-data]
+"e2xgrader_diagram_cell/labextension" = "share/jupyter/labextensions/@e2xgrader/diagram-cell"
+"install.json" = "share/jupyter/labextensions/@e2xgrader/diagram-cell/install.json"
+
+[tool.hatch.build.hooks.version]
+path = "e2xgrader_diagram_cell/_version.py"
+
+[tool.hatch.build.hooks.jupyter-builder]
+dependencies = ["hatch-jupyter-builder>=0.5"]
+build-function = "hatch_jupyter_builder.npm_builder"
+ensured-targets = [
+    "e2xgrader_diagram_cell/labextension/static/style.js",
+    "e2xgrader_diagram_cell/labextension/package.json",
+]
+skip-if-exists = ["e2xgrader_diagram_cell/labextension/static/style.js"]
+
+[tool.hatch.build.hooks.jupyter-builder.build-kwargs]
+build_cmd = "build:prod"
+npm = ["jlpm"]
+
+[tool.hatch.build.hooks.jupyter-builder.editable-build-kwargs]
+build_cmd = "install:extension"
+npm = ["jlpm"]
+source_dir = "src"
+build_dir = "e2xgrader_diagram_cell/labextension"
+
+[tool.jupyter-releaser.options]
+version_cmd = "hatch version"
+
+[tool.jupyter-releaser.hooks]
+before-build-npm = [
+    "python -m pip install 'jupyterlab>=4.0.0,<5'",
+    "jlpm",
+    "jlpm build:prod"
+]
+before-build-python = ["jlpm clean:all"]
+
+[tool.check-wheel-contents]
+ignore = ["W002"]
+
+[tool.ruff]
+line-length = 100

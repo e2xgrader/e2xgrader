@@ -1,0 +1,35 @@
+{
+    "": {
+        "domain": "e2xgrader_diagram_cell",
+        "language": "de-DE",
+        "plural_forms": "nplurals=2; plural=(n != 1);",
+        "version": "e2xgrader_diagram_cell"
+    },
+    "## Answer\n\n": [
+        "## Antwort\n\n"
+    ],
+    "## Diagram Question\n\n<!-- Please write your question here! -->": [
+        "## Diagramm Aufgabe\n\n<!-- Schreiben Sie hier Ihre Aufgabenstellung. -->"
+    ],
+    "##Diagram Question\n\n<!-- Please write your question here! -->": [
+        "##Diagramm Aufgabe\n\n<!-- Schreiben Sie hier Ihre Aufgabenstellung. -->"
+    ],
+    "Diagram": [
+        "Diagramm"
+    ],
+    "Edit Diagram": [
+        "Diagramm bearbeiten"
+    ],
+    "schema\u0004@e2xgrader/diagram-cell settings.": [
+        "@e2xgrader/diagram-cell Einstellungen."
+    ],
+    "settings\u0004Diagram Libraries": [
+        "Diagrammbibliotheken"
+    ],
+    "settings\u0004Libraries that are active by default. If empty standard libraries are active.": [
+        "Bibliotheken, die grunds\u00e4tzlich aktiv sind. Wenn das Feld leer ist, sind die Standardbibliotheken aktiv."
+    ],
+    "settings\u0004The URL of the diagram editor": [
+        "Die URL des Diagramm-Editors"
+    ]
+}
