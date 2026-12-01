@@ -61,7 +61,7 @@
         "i18n:compile": "jupyterlab-translate compile ./ e2xgrader_student -l de_DE"
     },
     "dependencies": {
-        "@e2xgrader/core": "^0.1.0-a3",
+        "@e2xgrader/core": "^0.1.0-a4",
         "@jupyterlab/application": "^4.0.0",
         "@jupyterlab/apputils": "^4.5.2",
         "@jupyterlab/cells": "^4.4.2",
@@ -98,7 +98,7 @@
         "stylelint-config-standard": "^34.0.0",
         "stylelint-csstree-validator": "^3.0.0",
         "stylelint-prettier": "^4.0.0",
-        "typescript": "~5.0.2",
+        "typescript": "^5.9.3",
         "yjs": "^13.5.0"
     },
     "sideEffects": [
