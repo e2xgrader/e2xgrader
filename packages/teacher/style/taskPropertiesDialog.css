@@ -1,0 +1,72 @@
+.e2x-task-properties-dialog {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 1rem;
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.5rem;
+    overflow: visible;
+
+    .e2x-task-properties-color-input {
+      input[type='text'] {
+        color: var(--jp-ui-font-color1);
+
+        &.text-light {
+          color: var(--jp-ui-inverse-font-color1);
+        }
+      }
+
+      button {
+        & > div {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+
+          svg path {
+            fill: var(--jp-ui-font-color1);
+          }
+        }
+      }
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: row;
+      align-items: stretch;
+
+      *:not(:first-child) {
+        border-top-left-radius: 0;
+        border-bottom-left-radius: 0;
+      }
+
+      *:not(:last-child) {
+        border-top-right-radius: 0;
+        border-bottom-right-radius: 0;
+      }
+    }
+
+    input,
+    select {
+      box-sizing: border-box;
+      font-size: 1rem;
+      border-radius: var(--jp-border-radius);
+      background-color: white;
+      border: var(--jp-border-width) solid var(--jp-border-color0);
+      width: 100%;
+
+      &:active,
+      &:focus,
+      &:focus-within {
+        border-color: var(--jp-input-active-border-color);
+      }
+    }
+  }
+}
+
+.jp-Dialog-body:has(.e2x-task-properties-dialog) {
+  overflow: visible;
+}

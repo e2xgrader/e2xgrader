@@ -1,0 +1,382 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: e2xgrader_teacher \n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2026-11-30 14:42+0000\n"
+"PO-Revision-Date: 2026-06-15 14:49+0000\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: de_DE <LL@li.org>\n"
+"Language: de_DE\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"Generated-By: Babel 2.18.0\n"
+
+msgctxt "schema"
+msgid "@e2xgrader/teacher settings."
+msgstr ""
+
+msgctxt "schema"
+msgid "@e2xgrader/teacher"
+msgstr ""
+
+msgctxt "toolbar"
+msgid "⁉"
+msgstr ""
+
+msgctxt "toolbar"
+msgid "✔"
+msgstr ""
+
+msgctxt "toolbar"
+msgid "Authoring Toolbar"
+msgstr "Autor:innen Toolbar"
+
+msgctxt "toolbar"
+msgid "test"
+msgstr "Test"
+
+msgctxt "toolbar"
+msgid "Add Manually Graded Task"
+msgstr "Manuell Bewertete Aufgabe Hinzufügen"
+
+msgctxt "toolbar"
+msgid "Add Automatically Graded Task"
+msgstr "Automatisch Bewertete Aufgabe Hinzufügen"
+
+msgctxt "toolbar"
+msgid "Add NbGrader Task"
+msgstr "NbGrader Aufgabe Hinzufügen"
+
+msgctxt "toolbar"
+msgid "e²xgrader-teacher"
+msgstr ""
+
+msgctxt "toolbar"
+msgid "e²x"
+msgstr ""
+
+msgctxt "settings"
+msgid ""
+"Will display a dialog upon creation of a new task, prompting the user "
+"provide a task name and define the number of points."
+msgstr ""
+"Zeigt einen Dialog, welcher den Nutzer bzw. die Nutzerin auffordert einen "
+"Aufgabennamenund eine Punktzahl festzulegen, sobald eine neue Aufgabe "
+"hinzugefügt wird."
+
+msgctxt "settings"
+msgid "Show Add Task Dialog"
+msgstr "Aufgabe Hinzufügen Dialog zeigen"
+
+#: src/AddTaskWidget.ts:34
+msgid "Task"
+msgstr "Aufgabe"
+
+#: src/AddTaskWidget.ts:48 src/AddTaskWidget.ts:50
+msgid "Freetext Task"
+msgstr "Freitext Aufgabe"
+
+#: src/AddTaskWidget.ts:57 src/AddTaskWidget.ts:61
+msgid "Code Task (Manually Graded)"
+msgstr "Manuell Bewertete Aufgabe"
+
+#: src/AddTaskWidget.ts:66 src/AddTaskWidget.ts:72
+msgid "Code Task (Automatically Graded)"
+msgstr "Automatisch Bewertete Aufgabe"
+
+#: src/AddTaskWidget.ts:83 src/AddTaskWidget.ts:91
+msgid "%1 Task"
+msgstr "%1 Aufgabe"
+
+#: src/cell-toolbar/task-links/taskLinkWarningDialog.ts:13
+#: src/cell-toolbar/toolbar.tsx:216 src/cell-toolbar/toolbar.tsx:323
+msgid "Task Link"
+msgstr "Aufgabenverknüpfung"
+
+#: src/cell-toolbar/task-links/taskLinkWarningDialog.ts:14
+msgid ""
+"Other cells are linked to this solution cell. Proceeding with this action "
+"will break these links!"
+msgstr ""
+"Andere Zellen sind mit dieser Lösungszelle verknüpft. Wenn Sie fortfahren,"
+" werden diese Verknüpfungen entfernt!"
+
+#: src/cell-toolbar/task-links/taskLinkWarningDialog.ts:19
+#: src/cell-toolbar/toolbar.tsx:223 src/cell-toolbar/toolbar.tsx:330
+msgid "Dismiss"
+msgstr "Abbrechen"
+
+#: src/cell-toolbar/task-links/taskLinkWarningDialog.ts:23
+msgid "Proceed and break links"
+msgstr "Fortfahren und Verknüpfungen entfernen"
+
+#: src/cell-toolbar/toolbar.tsx:144 src/cell-toolbar/toolbar.tsx:258
+#: src/task-properties/taskPropertiesDialog.tsx:93
+#: src/taskPropertiesDialog.tsx:79
+msgid "Points must be a finite number"
+msgstr "Die Punktzahl muss positive sein"
+
+#: src/cell-toolbar/toolbar.tsx:146 src/cell-toolbar/toolbar.tsx:260
+#: src/task-properties/taskPropertiesDialog.tsx:97
+msgid "Points must be at least 0"
+msgstr "Die Punktzahl muss mindestens 0 betragen"
+
+#: src/cell-toolbar/toolbar.tsx:154 src/cell-toolbar/toolbar.tsx:268
+msgid "Points:"
+msgstr "Punktzahl:"
+
+#: src/cell-toolbar/toolbar.tsx:203
+msgid "This task name is not unique!"
+msgstr "Dieser Aufgabenname ist nicht eindeutig!"
+
+#: src/cell-toolbar/toolbar.tsx:227 src/cell-toolbar/toolbar.tsx:334
+msgid "Link Task"
+msgstr "Aufgabe verknüpfen"
+
+#: src/cell-toolbar/toolbar.tsx:279
+msgid "[no task]"
+msgstr "mit Aufgabe verknüpfen"
+
+#: src/cell-toolbar/toolbar.tsx:280
+msgid "edit task properties"
+msgstr "Aufgabeneigenschaften"
+
+#: src/cell-toolbar/toolbar.tsx:281
+#, fuzzy
+msgid "create new task"
+msgstr "Erzeugt eine neue %1 Aufgabe"
+
+#: src/cell-toolbar/toolbar.tsx:282
+msgid "link existing task"
+msgstr "mit Aufgabe verknüpfen"
+
+#: src/cell-toolbar/toolbar.tsx:353
+msgid "link to task"
+msgstr "mit Aufgabe verknüpfen"
+
+#: src/commands/addAutograderTestCommand.ts:20
+msgid "Add Autograder Test Cell"
+msgstr "Autograder Test Zelle Hinzufügen"
+
+#: src/commands/addAutograderTestCommand.ts:24
+#, fuzzy
+msgid "Add a autograder test that is linked to this cell"
+msgstr ""
+"Füge einen autograder test hinzu, welcher mit dieser Aufgabe verknüpft "
+"ist."
+
+#: src/commands/addAutograderTestCommand.ts:24
+#, fuzzy
+msgid "Add a autograder test that is linked to this task"
+msgstr ""
+"Füge einen autograder test hinzu, welcher mit dieser Aufgabe verknüpft "
+"ist."
+
+#: src/commands/addAutograderTestCommand.ts:46
+msgid ""
+"# Test\n"
+"\n"
+"# Please write your code test here.\n"
+"\n"
+msgstr ""
+"# Test\n"
+"\n"
+"# Bitte schreiben Sie hier Ihren Testcode.\n"
+"\n"
+
+#: src/commands/addNbGraderTaskCommand.ts:97
+#: src/commands/addNbGraderTaskCommand.ts:102
+msgid ""
+"Answer\n"
+"\n"
+"Write your answer here.\n"
+"\n"
+msgstr ""
+"Antwort\n"
+"\n"
+"Schreiben Sie hier Ihre Antwort.\n"
+"\n"
+
+#: src/commands/addNbGraderTaskCommand.ts:30
+#: src/commands/addNbGraderTaskCommand.ts:31
+msgid "Add new NbGrader Task"
+msgstr "NbGrader Aufgabe Hinzufügen"
+
+#: src/commands/addNbGraderTaskCommand.ts:37
+#: src/commands/addNbGraderTaskCommand.ts:38
+msgid "Creates a new task with %1 in %2."
+msgstr "Erzeugt eine neue %1 Aufgabe mit %2 Antwort."
+
+#: src/commands/addNbGraderTaskCommand.ts:80
+#: src/commands/addNbGraderTaskCommand.ts:85
+msgid ""
+"## Answer\n"
+"\n"
+"Please write your markdown answer here."
+msgstr ""
+"## Answer\n"
+"\n"
+"Bitte schreiben Sie hier Ihren Markdown Antwort."
+
+#: src/commands/addNbGraderTaskCommand.ts:88
+#: src/commands/addNbGraderTaskCommand.ts:93
+msgid ""
+"# Answer\n"
+"\n"
+"# Please write your code answer here.\n"
+"\n"
+msgstr ""
+"# Antwort\n"
+"\n"
+"# Bitte programmieren Sie hier Ihre Antwort.\n"
+"\n"
+
+#: src/commands/addPluginTaskCommand.ts:19
+msgid "Add new Plugin Task"
+msgstr "Plugin Aufgabe Hinzufügen"
+
+#: src/commands/addPluginTaskCommand.ts:26
+msgid "Creates a new %1 task"
+msgstr "Erzeugt eine neue %1 Aufgabe"
+
+#: src/commands/addTaskDescriptionCommand.ts:16
+msgid "Add Task Description Cell"
+msgstr "Aufgabenstellung Hinzufügen"
+
+#: src/commands/addTaskDescriptionCommand.ts:20
+#, fuzzy
+msgid "Add a task description that is linked to this cell"
+msgstr ""
+"Fügt eine Aufgabenstellung hinzu, welche mit dieser Aufgabe verknüpft ist."
+
+#: src/commands/addTaskDescriptionCommand.ts:20
+msgid "Add a task description that is linked to this task"
+msgstr ""
+"Fügt eine Aufgabenstellung hinzu, welche mit dieser Aufgabe verknüpft ist."
+
+#: src/commands/addTaskDescriptionCommand.ts:39
+msgid ""
+"## Question\n"
+"\n"
+"Please write your question here."
+msgstr ""
+"## Frage\n"
+"\n"
+"Bitte Schreiben Sie hier Ihre Aufgabenstellung."
+
+#: src/commands/deleteCellCommand.ts:19
+msgid "Delete Cell"
+msgid_plural "Delete Cells"
+msgstr[0] "Zelle Löschen"
+msgstr[1] "Zellen Löschen"
+
+#: src/commands/deleteCellCommand.ts:27
+msgid "Delete this cell"
+msgid_plural "Delete these %1 cells"
+msgstr[0] "Diese Zelle löschen"
+msgstr[1] "Diese %1 Zellen löschen"
+
+#: src/commands/deleteCellCommand.ts:66
+msgid "Delete only the selected cell"
+msgstr "Diese Zelle löschen"
+
+#: src/commands/deleteCellCommand.ts:70
+msgid "Delete the whole task"
+msgstr "Gesamte Aufgabe löschen"
+
+#: src/commands/deleteCellCommand.ts:74
+msgid "Delete the whole task and its children"
+msgstr "Gesamte Aufgabe mit Unteraufgaben löschen"
+
+#: src/commands/deleteCellCommand.ts:82
+#, fuzzy
+msgid "Deleting Task Cells"
+msgstr "Aufgabenzellen löschen"
+
+#: src/commands/deleteCellCommand.ts:83
+msgid ""
+"The selected cell is part of a task, that consists of multiple cells and "
+"has child-tasks. Do you want to delete to the whole task and its child-"
+"tasks?"
+msgstr ""
+"Die gewählte Zelle ist Teil einer Aufgaben, die aus mehreren Zellen "
+"besteht und Unteraufgaben besitzt. Möchten Sie die gesamte Aufgabe samt "
+"ihrer Unteraufgaben löschen?"
+
+#: src/commands/deleteCellCommand.ts:84
+msgid ""
+"The selected cell is part of a task, that consists of multiple cells. Do "
+"you want to delete to the whole task?"
+msgstr ""
+"Die gewählte Zelle ist Teil einer Aufgaben, die aus mehreren Zellen "
+"besteht. Möchten Sie die gesamte Aufgabe löschen?"
+
+#: src/commands/deleteCellCommand.ts:87
+#: src/task-properties/taskPropertiesDialog.tsx:34
+#: src/taskPropertiesDialog.tsx:25
+msgid "Cancel"
+msgstr "Abbrechen"
+
+#: src/task-properties/taskPropertiesDialog.tsx:110
+msgid "A task color must be set!"
+msgstr "Eine Aufgabenfarbe muss angegeben werden!"
+
+#: src/task-properties/taskPropertiesDialog.tsx:114
+msgid ""
+"The color must pe provided in a 6-digit hexadecimal format with leading "
+"hash."
+msgstr ""
+"Die Farbe muss im 6-stelligen Hexadezimalformat mit vorangestelltem Hash "
+"angegeben werden."
+
+#: src/task-properties/taskPropertiesDialog.tsx:156
+msgid ""
+"This parent task cannot be selected because it creates a cyclic "
+"redundancy!"
+msgstr ""
+"Diese übergeordnete Aufgabe kann nicht ausgewählt werden, da sie eine "
+"zyklische Abhängigkeit hervorruft!"
+
+#: src/task-properties/taskPropertiesDialog.tsx:165
+#: src/taskPropertiesDialog.tsx:99
+msgid "Task Name"
+msgstr "Aufgabenname"
+
+#: src/task-properties/taskPropertiesDialog.tsx:166
+#: src/taskPropertiesDialog.tsx:100
+msgid "Points"
+msgstr "Punktzahl"
+
+#: src/task-properties/taskPropertiesDialog.tsx:167
+msgid "Task Color"
+msgstr "Aufgabenverknüpfung"
+
+#: src/task-properties/taskPropertiesDialog.tsx:168
+#, fuzzy
+msgid "Parent Task"
+msgstr "Freitext Aufgabe"
+
+#: src/task-properties/taskPropertiesDialog.tsx:30
+#: src/taskPropertiesDialog.tsx:21
+msgid "Task Properties"
+msgstr "Aufgabeneigenschaften"
+
+#: src/task-properties/taskPropertiesDialog.tsx:38
+#: src/taskPropertiesDialog.tsx:29
+msgid "Add Task"
+msgstr "Aufgabe Hinzufügen"
+
+#: src/task-properties/taskPropertiesDialog.tsx:42
+#: src/taskPropertiesDialog.tsx:33
+msgid "Save"
+msgstr "Speichern"
+
+#: src/task-properties/taskPropertiesDialog.tsx:68
+#: src/taskPropertiesDialog.tsx:54
+msgid "This task name is already in use. Please choose a unique task name."
+msgstr ""
+"Dieser Aufgabenname wird bereits verwendet. Bitte wählen Sie einen "
+"eindeutigen Namen."

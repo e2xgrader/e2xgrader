@@ -1,15 +1,15 @@
 {
-    "name": "@e2xgrader/lecturer",
+    "name": "@e2xgrader/teacher",
     "version": "0.1.0",
-    "description": "A JupyterLab extension for e2xgrader lecturer mode",
+    "description": "A JupyterLab extension for e2xgrader teacher mode",
     "keywords": [
         "jupyter",
         "jupyterlab",
         "jupyterlab-extension"
     ],
-    "homepage": "https://github.com/e2xgrader/e2xgrader-lecturer",
+    "homepage": "https://github.com/e2xgrader/e2xgrader-teacher",
     "bugs": {
-        "url": "https://github.com/e2xgrader/e2xgrader-lecturer/issues"
+        "url": "https://github.com/e2xgrader/e2xgrader-teacher/issues"
     },
     "license": "BSD-3-Clause",
     "author": {
@@ -27,7 +27,7 @@
     "style": "style/index.css",
     "repository": {
         "type": "git",
-        "url": "https://github.com/e2xgrader/e2xgrader-lecturer.git"
+        "url": "https://github.com/e2xgrader/e2xgrader-teacher.git"
     },
     "scripts": {
         "build": "jlpm build:lib && jlpm build:labextension:dev",
@@ -39,7 +39,7 @@
         "clean": "jlpm clean:lib",
         "clean:lib": "rimraf lib tsconfig.tsbuildinfo",
         "clean:lintcache": "rimraf .eslintcache .stylelintcache",
-        "clean:labextension": "rimraf e2xgrader_lecturer/labextension e2xgrader_lecturer/_version.py",
+        "clean:labextension": "rimraf e2xgrader_teacher/labextension e2xgrader_teacher/_version.py",
         "clean:all": "jlpm clean:lib && jlpm clean:labextension && jlpm clean:lintcache",
         "eslint": "jlpm eslint:check --fix",
         "eslint:check": "eslint . --cache --ext .ts,.tsx",
@@ -54,11 +54,24 @@
         "test": "jest --coverage",
         "watch": "run-p watch:src watch:labextension",
         "watch:src": "tsc -w --sourceMap",
-        "watch:labextension": "jupyter labextension watch ."
+        "watch:labextension": "jupyter labextension watch .",
+        "i18n:extract": "jupyterlab-translate extract ./ e2xgrader_teacher",
+        "i18n:update": "jupyterlab-translate update ./ e2xgrader_teacher -l de_DE",
+        "i18n:prepare": "jlpm i18n:extract && jlpm i18n:update",
+        "i18n:compile": "jupyterlab-translate compile ./ e2xgrader_teacher -l de_DE"
     },
     "dependencies": {
-        "@jupyterlab/application": "^4.0.0",
-        "@jupyterlab/settingregistry": "^4.0.0"
+        "@e2xgrader/core": "^0.1.0-a4",
+        "@jupyter/ydoc": "^4.1.1",
+        "@jupyterlab/application": "^4.5.11",
+        "@jupyterlab/cells": "^4.5.11",
+        "@jupyterlab/codeeditor": "^4.5.11",
+        "@jupyterlab/notebook": "^4.5.11",
+        "@jupyterlab/notebook-extension": "^4.5.11",
+        "@jupyterlab/settingregistry": "^4.5.11",
+        "@jupyterlab/ui-components": "^4.5.11",
+        "@lumino/messaging": "^2.0.4",
+        "react": "^18.0.0"
     },
     "devDependencies": {
         "@jupyterlab/builder": "^4.0.0",
@@ -84,11 +97,12 @@
         "stylelint-config-standard": "^34.0.0",
         "stylelint-csstree-validator": "^3.0.0",
         "stylelint-prettier": "^4.0.0",
-        "typescript": "~5.5.4",
+        "typescript": "^5.9.3",
         "yjs": "^13.5.0"
     },
     "resolutions": {
-        "lib0": "0.2.111"
+        "lib0": "0.2.111",
+        "webpack": "5.106.0"
     },
     "sideEffects": [
         "style/*.css",
@@ -100,8 +114,17 @@
     },
     "jupyterlab": {
         "extension": true,
-        "outputDir": "e2xgrader_lecturer/labextension",
-        "schemaDir": "schema"
+        "outputDir": "e2xgrader_teacher/labextension",
+        "schemaDir": "schema",
+        "sharedPackages": {
+            "@e2xgrader/core": {
+                "bundled": false,
+                "singleton": true
+            }
+        },
+        "disabledExtensions": [
+            "@e2xgrader/core:cell-factory"
+        ]
     },
     "eslintIgnore": [
         "node_modules",

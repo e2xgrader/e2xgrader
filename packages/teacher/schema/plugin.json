@@ -6,20 +6,99 @@
         "name": "branding",
         "type": "label",
         "label": "e²x",
-        "caption": "e²xgrader-lecturer",
+        "caption": "e²xgrader-teacher",
         "rank": 1
+      },
+      { "name": "cellType", "rank": 40 }
+    ],
+    "NotebookSecondary": [
+      {
+        "name": "authoring-toolbar-label",
+        "type": "label",
+        "label": "Authoring Toolbar",
+        "rank": 10
+      },
+      {
+        "name": "add-task",
+        "rank": 20
+      }
+    ],
+    "Cell": [
+      {
+        "name": "add-task-description",
+        "args": {},
+        "command": "teacher:add-task-description",
+        "label": "⁉",
+        "disabled": false,
+        "rank": 10
+      },
+      {
+        "name": "add-autograder-test",
+        "args": {},
+        "command": "teacher:add-autograder-test",
+        "label": "✔",
+        "disabled": false,
+        "rank": 20
+      },
+      {
+        "name": "duplicate-cell",
+        "args": {},
+        "command": "notebook:duplicate-below",
+        "disabled": false,
+        "rank": 50
+      },
+      {
+        "name": "move-cell-up",
+        "args": {},
+        "command": "notebook:move-cell-up",
+        "disabled": false,
+        "rank": 50
+      },
+      {
+        "name": "move-cell-down",
+        "args": {},
+        "command": "notebook:move-cell-down",
+        "disabled": false,
+        "rank": 50
+      },
+      {
+        "name": "insert-cell-above",
+        "args": {},
+        "command": "notebook:insert-cell-above",
+        "disabled": false,
+        "rank": 50
+      },
+      {
+        "name": "insert-cell-below",
+        "args": {},
+        "command": "notebook:insert-cell-below",
+        "disabled": false,
+        "rank": 50
+      },
+      {
+        "name": "delete-cell",
+        "args": {},
+        "command": "teacher:delete-cell",
+        "disabled": false,
+        "icon": "ui-components:delete",
+        "rank": 50
       }
     ]
   },
   "jupyter.lab.internationalization": {
-    "selectors": [
-        "jupyter.lab.toolbars/.*/label"
-    ],
-    "domain": "e2xgrader_lecturer"
+    "selectors": ["jupyter.lab.toolbars/.*/label"],
+    "domain": "e2xgrader_teacher"
   },
-  "title": "@e2xgrader/lecturer",
-  "description": "@e2xgrader/lecturer settings.",
+  "title": "@e2xgrader/teacher",
+  "description": "@e2xgrader/teacher settings.",
   "type": "object",
-  "properties": {},
+  "properties": {
+    "show_add_task_properties_dialog": {
+      "title": "Show Add Task Dialog",
+      "description": "Will display a dialog upon creation of a new task, prompting the user provide a task name and define the number of points.",
+      "type": "boolean",
+      "default": true
+    }
+  },
   "additionalProperties": false
 }

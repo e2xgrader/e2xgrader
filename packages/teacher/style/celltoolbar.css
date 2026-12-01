@@ -1,0 +1,202 @@
+.jp-Cell-header {
+  height: auto;
+}
+
+.e2xgrader-TeacherCellToolbar {
+  padding: calc(0.2 * var(--jp-private-toolbar-height));
+  min-height: auto;
+  width: 100%;
+
+  .jp-Toolbar-item {
+    .e2xgrader-LockIcon {
+      margin-left: 0.25rem;
+    }
+
+    &[data-jp-item-name='points'] {
+      margin-left: auto;
+    }
+  }
+
+  .e2xgrader-TaskLink {
+    --e2x-task-link-border-radius: 50rem;
+
+    margin: -0.15rem 0 -0.15rem 0.25rem;
+    border-radius: var(--e2x-task-link-border-radius);
+    display: flex;
+    align-items: stretch;
+    color: var(--jp-ui-font-color1);
+
+    & > div {
+      padding: 0.15rem 0.3rem;
+    }
+
+    & > div:first-child {
+      padding-left: 0.4rem;
+      border-radius: var(--e2x-task-link-border-radius) 0 0
+        var(--e2x-task-link-border-radius);
+    }
+
+    & > div:last-child {
+      padding-right: 0.4rem;
+      border-radius: 0 var(--e2x-task-link-border-radius)
+        var(--e2x-task-link-border-radius) 0;
+    }
+
+    .e2xgrader-task-name-placeholder {
+      border: var(--jp-border-width) dashed currentcolor;
+      border-right-width: 0;
+    }
+
+    .e2xgrader-task-link-button {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      cursor: pointer;
+    }
+
+    .e2xgrader-task-name,
+    .e2xgrader-task-link-button {
+      border: none;
+      background-color: var(--jp-brand-color1);
+      color: var(--jp-ui-inverse-font-color1);
+    }
+
+    .e2xgrader-task-link-button:hover {
+      background-color: var(--jp-brand-color0);
+    }
+
+    &.colored {
+      .e2xgrader-task-name,
+      .e2xgrader-task-link-button {
+        color: var(--jp-ui-font-color1);
+        background-color: inherit;
+      }
+
+      &.text-light {
+        .e2xgrader-task-name,
+        .e2xgrader-task-link-button {
+          color: var(--jp-ui-inverse-font-color1);
+        }
+      }
+    }
+
+    .e2xgrader-parent-task-name {
+      --e2x-parent-task-name-chevron-width: 0.5rem;
+
+      color: var(--jp-ui-font-color1);
+      clip-path: polygon(
+        0 0,
+        calc(100% - var(--e2x-parent-task-name-chevron-width)) 0,
+        100% 50%,
+        calc(100% - var(--e2x-parent-task-name-chevron-width)) 100%,
+        0 100%
+      );
+      padding-right: calc(0.3rem + var(--e2x-parent-task-name-chevron-width));
+
+      &.text-light {
+        color: var(--jp-ui-inverse-font-color1);
+      }
+
+      &:not(:first-child) {
+        clip-path: polygon(
+          0 0,
+          calc(100% - var(--e2x-parent-task-name-chevron-width)) 0,
+          100% 50%,
+          calc(100% - var(--e2x-parent-task-name-chevron-width)) 100%,
+          0 100%,
+          var(--e2x-parent-task-name-chevron-width) 50%
+        );
+        margin-left: calc(-1 * var(--e2x-parent-task-name-chevron-width));
+        padding-left: calc(
+          0.3rem + var(--e2x-parent-task-name-chevron-width)
+        ) !important;
+      }
+    }
+
+    &.colored .e2xgrader-task-link-button:hover {
+      background-color: #00000020 !important;
+    }
+
+    .e2xgrader-EditIcon {
+      font-size: 0.9rem;
+    }
+
+    .e2xgrader-LinkIcon,
+    .e2xgrader-AddIcon,
+    .e2xgrader-EditIcon {
+      display: inline-flex;
+      align-items: center;
+
+      --jp-inverse-layout-color3: currentcolor;
+    }
+  }
+
+  &.e2xgrader-SolutionCell {
+    background: var(--jp-brand-color1);
+    color: var(--jp-ui-inverse-font-color1);
+
+    .e2xgrader-LockIcon svg {
+      filter: brightness(0) invert();
+    }
+
+    .e2xgrader-TaskLink:not(.colored) {
+      color: var(--jp-ui-inverse-font-color1) !important;
+
+      .e2xgrader-task-link-button {
+        background-color: white !important;
+        color: var(--jp-brand-color0) !important;
+
+        &:hover {
+          background-color: var(--jp-brand-color3) !important;
+        }
+      }
+    }
+  }
+}
+
+.e2xgrader-task-link-selector {
+  width: 100%;
+  font-size: 1rem;
+}
+
+.e2xgrader-CellLabel {
+  display: flex;
+  align-items: center;
+}
+
+.e2xgrader-Spacer {
+  flex-grow: 1;
+}
+
+.e2xgrader-CellToolbar {
+  box-shadow: none;
+  border: var(--jp-border-width) solid var(--jp-border-color1);
+  border-bottom: none;
+}
+
+.e2xgrader-TaskName {
+  margin-left: 5px;
+}
+
+.e2xgrader-Points {
+  margin-left: auto;
+
+  > input {
+    max-width: calc(4ch + 20px);
+  }
+}
+
+.e2xgrader-ReadOnlyCell {
+  background: var(--jp-layout-color2);
+}
+
+.jp-mod-selected
+  > .jp-Cell-inputWrapper
+  > .jp-Cell-inputArea
+  > .jp-MarkdownOutput {
+  border: var(--jp-border-width) solid var(--jp-cell-editor-active-border-color);
+}
+
+.jp-RenderedMarkdown {
+  border: var(--jp-border-width) solid #ddd;
+}
