@@ -23,7 +23,9 @@ classifiers = [
     "Programming Language :: Python :: 3.14",
 ]
 dependencies = [
-    "e2xgrader_core>=0.1.0a2"
+    "e2xgrader_core>=0.1.0a4,<0.2",
+    "e2xgrader_choice_cells>=0.1.0,<0.2",
+    "e2xgrader_diagram_cell>=0.1.0,<0.2",
 ]
 dynamic = ["version", "description", "authors", "urls", "keywords"]
 

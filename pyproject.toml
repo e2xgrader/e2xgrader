@@ -1,6 +1,67 @@
-# Workspace root (not a package itself).
-# uv resolves all members together into one uv.lock and installs them into one .venv.
-# The `e2xgrader` metapackage lives in packages/e2xgrader like every other member.
+# This file has two jobs:
+# 1. It is the `e2xgrader` metapackage published to PyPI ([project]).
+# 2. It configures the uv workspace for development ([tool.uv...]).
+
+[build-system]
+requires = ["hatchling>=1.5.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "e2xgrader"
+# Bumped by hand (no package.json, so not managed by changesets).
+# Only release when a dependency range below has to change, or to announce a release.
+version = "1.0.0a1"
+description = "Metapackage for the e2xgrader JupyterLab extension suite"
+readme = "README.md"
+license = { file = "LICENSE" }
+authors = [
+    { name = "Tim Metzler", email = "tim.metzler@h-brs.de" },
+]
+requires-python = ">=3.10"
+classifiers = [
+    "Framework :: Jupyter",
+    "Framework :: Jupyter :: JupyterLab",
+    "Framework :: Jupyter :: JupyterLab :: 4",
+    "License :: OSI Approved :: BSD License",
+    "Programming Language :: Python :: 3",
+]
+# Base install: core + the built-in cells.
+dependencies = [
+    "e2xgrader_core>=0.1.0a4,<0.2",
+    "e2xgrader_choice_cells>=0.1.0,<0.2",
+    "e2xgrader_diagram_cell>=0.1.0,<0.2",
+]
+
+# Pick exactly ONE mode. student and teacher must never be installed together.
+[project.optional-dependencies]
+student = ["e2xgrader_student>=0.1.0,<0.2"]
+teacher = ["e2xgrader_teacher>=0.1.0,<0.2"]
+
+# The wheel intentionally contains no Python module.
+[tool.hatch.build.targets.wheel]
+bypass-selection = true
+
+# Without this, the sdist would contain the whole repository.
+[tool.hatch.build.targets.sdist]
+only-include = ["README.md", "LICENSE"]
+
+# --- Development (uv workspace) ---------------------------------------------
 
 [tool.uv.workspace]
 members = ["packages/*"]
+
+# Use the local workspace code instead of PyPI for internal packages.
+# Defined once here; uv applies root sources to every member.
+# Only affects development: published packages keep their normal version ranges.
+[tool.uv.sources]
+e2xgrader_core = { workspace = true }
+e2xgrader_choice_cells = { workspace = true }
+e2xgrader_diagram_cell = { workspace = true }
+e2xgrader_student = { workspace = true }
+e2xgrader_teacher = { workspace = true }
+
+[tool.uv]
+# `uv sync --extra student --extra teacher` (or --all-extras) fails with a clear error.
+conflicts = [
+    [{ extra = "student" }, { extra = "teacher" }],
+]
