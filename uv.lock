@@ -921,6 +921,11 @@ teacher = [
     { name = "e2xgrader-teacher" },
 ]
 
+[package.dev-dependencies]
+dev = [
+    { name = "e2xgrader-core", extra = ["test"] },
+]
+
 [package.metadata]
 requires-dist = [
     { name = "e2xgrader-choice-cells", editable = "packages/choice-cells" },
@@ -930,6 +935,9 @@ requires-dist = [
     { name = "e2xgrader-teacher", marker = "extra == 'teacher'", editable = "packages/teacher" },
 ]
 provides-extras = ["student", "teacher"]
+
+[package.metadata.requires-dev]
+dev = [{ name = "e2xgrader-core", extras = ["test"], editable = "packages/core" }]
 
 [[package]]
 name = "e2xgrader-choice-cells"
