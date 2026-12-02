@@ -13,6 +13,7 @@
         "build": "jlpm workspaces foreach -tv --exclude e2xgrader-monorepo run build",
         "build:prod": "jlpm workspaces foreach -tv --exclude e2xgrader-monorepo run build:prod",
         "watch": "bash scripts/watch.sh",
+        "lab": "bash scripts/lab.sh",
         "dev": "bash scripts/dev.sh",
         "dev:status": "bash scripts/dev.sh status",
         "dev:clean": "bash scripts/dev.sh clean",

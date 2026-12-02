@@ -6,7 +6,8 @@
 #                        On a fresh clone, jlpm does not exist yet: bash scripts/dev.sh <package>
 #   jlpm dev:status      show the current setup
 #   jlpm dev:clean       remove the current setup (.venv and node_modules stay, so the next setup is fast)
-#   jlpm dev:reset       back to the state of a fresh clone (also deletes .venv and node_modules)
+#   jlpm dev:reset       back to the state of a fresh clone (also deletes .venv, node_modules
+#                        and the JupyterLab settings of `jlpm lab` in .jupyter-dev)
 #
 # A setup contains <package> plus everything it depends on (its pyproject.toml
 # dependencies), and nothing else. This also keeps student and teacher apart:
@@ -94,7 +95,7 @@ setup() {
 
   echo
   echo "Ready: $1 (${dirs[*]})"
-  echo "Start JupyterLab with: .venv/bin/jupyter lab"
+  echo "Start JupyterLab with: jlpm lab"
 }
 
 status() {
@@ -156,7 +157,7 @@ clean() {
 
 reset() {
   clean
-  rm -rf .venv node_modules .eslintcache .stylelintcache
+  rm -rf .venv node_modules .eslintcache .stylelintcache .jupyter-dev
   echo "Reset to a fresh clone. Set up a package with: bash scripts/dev.sh <package>"
 }
 

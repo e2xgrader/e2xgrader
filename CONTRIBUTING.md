@@ -165,8 +165,14 @@ teacher          no         no
 **6. Start JupyterLab**
 
 ```bash
-jupyter lab
+jlpm lab
 ```
+
+Options are passed on to JupyterLab, e.g. `jlpm lab --port 8889`. Use
+`jlpm lab` rather than `jupyter lab`: a plain `jupyter lab` also reads your
+personal Jupyter config in `~/.jupyter` and `~/.local/share/jupyter`, and old
+files there can break e2xgrader in confusing ways. `jlpm lab` uses
+`.jupyter-dev/` in the repository instead ([5.5](#55-behind-the-scenes)).
 
 > **VS Code:** select `.venv/bin/python` as the Python interpreter
 > (_Python: Select Interpreter_). Otherwise the editor reports packages as
@@ -210,26 +216,26 @@ Use two terminals:
 
 ```bash
 jlpm watch      # terminal 1: rebuilds the packages of your setup on every change
-jupyter lab     # terminal 2
+jlpm lab        # terminal 2: starts JupyterLab
 ```
 
 | You changed...                                  | Then...                                    |
 | ----------------------------------------------- | ------------------------------------------ |
 | TypeScript or CSS                               | wait for `jlpm watch`, refresh the browser |
-| Python                                          | restart `jupyter lab`                      |
-| Settings schema (`schema/`)                     | restart `jlpm watch` and `jupyter lab`     |
+| Python                                          | restart `jlpm lab`                         |
+| Settings schema (`schema/`)                     | restart `jlpm watch` and `jlpm lab`        |
 | Dependencies, or you pulled changes from others | run `jlpm dev <package>` again             |
 
 ### 5.4 Switching and cleaning up
 
-Stop `jlpm watch` and `jupyter lab` first. Then:
+Stop `jlpm watch` and `jlpm lab` first. Then:
 
 | Command              | When                                                         | What it does                                                                                       |
 | -------------------- | ------------------------------------------------------------ | -------------------------------------------------------------------------------------------------- |
 | `jlpm dev <package>` | you want to work on something else                           | switches directly: removes what does not belong to the new setup, adds what is missing             |
 | `jlpm dev:status`    | you are not sure what is set up                              | shows the current setup and warns if something is out of place                                     |
 | `jlpm dev:clean`     | you want a neutral state                                     | removes the setup and the build output; `.venv` and `node_modules` stay, so the next setup is fast |
-| `jlpm dev:reset`     | something is broken, or you want to start like a fresh clone | like `dev:clean`, and also deletes `.venv` and `node_modules`                                      |
+| `jlpm dev:reset`     | something is broken, or you want to start like a fresh clone | like `dev:clean`, also deletes `.venv`, `node_modules` and `.jupyter-dev` (JupyterLab settings)    |
 
 After `jlpm dev:reset`, `jlpm` is gone too; set up again with
 `bash scripts/dev.sh <package>`.
@@ -265,12 +271,28 @@ linked, and only those. For a package that is not installed,
 `jupyter-builder watch` would install it with `pip`, and could put student and
 teacher into the same environment.
 
+**`jlpm lab`** (`scripts/lab.sh`) starts `jupyter lab` from `.venv`. Jupyter
+normally reads config and data from three places: your home directory
+(`~/.jupyter`, `~/.local/share/jupyter`), the active environment (`.venv`) and
+system folders (`/etc/jupyter`, `/usr/local/share/jupyter`); `jupyter --paths`
+lists them. The home directory applies to _every_ environment, so an old config
+file or extension there affects this repository too. `jlpm lab` replaces it with
+`.jupyter-dev/` in the repository (not committed):
+
+- `.jupyter-dev/config`: config files, JupyterLab settings and workspaces. Put
+  config you need for development here, e.g. `jupyter_server_config.py`.
+- `.jupyter-dev/data`: data files, e.g. kernels and runtime files.
+
+The config in `.venv` (which enables the server extensions) and the system
+folders still apply. `jlpm dev:clean` keeps `.jupyter-dev`; `jlpm dev:reset`
+deletes it.
+
 **`jlpm dev:clean`** removes the links, uninstalls our packages
 (`uv sync --no-install-workspace`) and deletes the build output.
 Third-party packages stay installed. **`jlpm dev:reset`** additionally deletes
 `.venv` and `node_modules`.
 
-Both scripts use `jlpm`, `jupyter` and `jupyter-builder` from `.venv`, even if
+All scripts use `jlpm`, `jupyter` and `jupyter-builder` from `.venv`, even if
 another environment comes first on your `PATH`.
 
 **Therefore, do not call these directly:**
@@ -291,6 +313,7 @@ All commands run from the repository root:
 | `jlpm dev:status`                   | Show the current setup                                    |
 | `jlpm dev:clean` / `jlpm dev:reset` | Remove the setup / go back to the state of a fresh clone  |
 | `jlpm watch`                        | Rebuild the packages of the setup on every change         |
+| `jlpm lab`                          | Start JupyterLab, isolated from your `~/.jupyter` config  |
 | `jlpm build`                        | Build all packages once, in dependency order              |
 | `jlpm test`                         | Run the Jest tests of all packages                        |
 | `pytest packages/core`              | Run the Python tests of core                              |
@@ -570,5 +593,13 @@ Run `jlpm dev <package>` first.
 
 Check `jlpm dev:status`: the package must be installed **and** linked. Make sure
 `jlpm watch` is running without errors, then refresh the browser (for Python
-changes: restart `jupyter lab`). If it still does not work, run
+changes: restart `jlpm lab`). If it still does not work, run
 `jlpm dev <package>` again; it rebuilds everything and restores the links.
+
+### JupyterLab behaves differently than on a colleague's machine
+
+Old config or extensions in your home directory (`~/.jupyter`,
+`~/.local/share/jupyter`) apply to every environment. Start JupyterLab with
+`jlpm lab`, which ignores them (see [5.5](#55-behind-the-scenes)). If the
+problem only appears with a plain `jupyter lab`, look for the cause in the
+folders that `jupyter --paths` lists.

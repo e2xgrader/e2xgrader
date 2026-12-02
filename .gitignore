@@ -4,6 +4,8 @@
 .venv/
 node_modules/
 .yarn/
+# Isolated Jupyter config of `jlpm lab` (scripts/lab.sh)
+.jupyter-dev/
 
 # Python
 __pycache__/
