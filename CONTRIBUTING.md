@@ -38,21 +38,25 @@ core
 └── teacher        → core, choice-cells, diagram-cell
 ```
 
-> **Student and teacher mode never run together.** They change the JupyterLab
-> interface in different ways. Your development environment is always in
-> exactly one mode, and the tools in this repository make sure of that.
+When you develop, you set up **one package plus everything it depends on**,
+e.g. `choice-cells` gives you `core` and `choice-cells`. Section
+[5.2](#52-which-setup-do-i-need) helps you choose.
+
+> **Student and teacher never run together.** They change the JupyterLab
+> interface in different ways. Because neither depends on the other, they are
+> never in the same development setup.
 
 Important files at the root:
 
-| File                                                         | What it does                                                        |
-| ------------------------------------------------------------ | ------------------------------------------------------------------- |
-| `pyproject.toml`                                             | Python workspace configuration and the `e2xgrader` metapackage      |
-| `package.json`                                               | JavaScript workspace configuration and all `jlpm` commands          |
-| `uv.lock` / `yarn.lock`                                      | Exact versions of all Python / npm dependencies. Always commit them |
-| `scripts/dev-mode.sh`, `scripts/watch.sh`                    | Behind `jlpm dev:*` and `jlpm watch`                                |
-| `tsconfig.base.json`, `jest.config.base.js`                  | Shared TypeScript and Jest settings, used by every package          |
-| `eslint.config.mjs`, `.prettierrc.json`, `.stylelintrc.json` | Lint and formatting rules for the whole repository                  |
-| `.syncpackrc.json`                                           | Rules that keep npm dependency versions aligned across packages     |
+| File                                                         | What it does                                                           |
+| ------------------------------------------------------------ | ---------------------------------------------------------------------- |
+| `pyproject.toml`                                             | Python workspace configuration and the `e2xgrader` metapackage         |
+| `package.json`                                               | JavaScript workspace configuration and all `jlpm` commands             |
+| `uv.lock` / `yarn.lock`                                      | Exact versions of all Python / npm dependencies. Always commit them    |
+| `scripts/dev.sh`, `scripts/watch.sh`                         | Behind `jlpm dev …` and `jlpm watch`, see [5.5](#55-behind-the-scenes) |
+| `tsconfig.base.json`, `jest.config.base.js`                  | Shared TypeScript and Jest settings, used by every package             |
+| `eslint.config.mjs`, `.prettierrc.json`, `.stylelintrc.json` | Lint and formatting rules for the whole repository                     |
+| `.syncpackrc.json`                                           | Rules that keep npm dependency versions aligned across packages        |
 
 ## 2. Workspaces in five minutes
 
@@ -72,10 +76,10 @@ What this means for you:
 - **There is one environment for everything.** You never run `pip install -e .`
   or create a virtual environment per package.
 - **A change in one package is immediately visible to the others.** If you change
-  `core`, `student` uses your local `core`, not a released version.
+  `core`, `choice-cells` uses your local `core`, not a released version.
 - **Run commands from the repository root.**
-- **Set up and switch modes only with `jlpm dev:student` / `jlpm dev:teacher`**,
-  not with a bare `uv sync`. Section [9](#9-troubleshooting) explains why.
+- **Set up and switch only with `jlpm dev <package>`**, not with `uv sync` or
+  `pip`. Section [5.5](#55-behind-the-scenes) explains why.
 
 ## 3. Prerequisites
 
@@ -116,21 +120,21 @@ cd e2xgrader
 
 **2. Make Node.js and uv available**, e.g. `conda activate e2xgrader-dev`.
 
-**3. Set up a mode.** Pick `teacher` or `student`:
+**3. Choose what you want to work on** with the table in
+[5.2](#52-which-setup-do-i-need), and set it up. For example, for the choice
+cells:
 
 ```bash
-bash scripts/dev-mode.sh teacher
+bash scripts/dev.sh choice-cells
 ```
 
-The first run takes a few minutes. It:
+On a fresh clone, `jlpm` does not exist yet, so the first setup is started
+with `bash scripts/dev.sh`. Afterwards you use `jlpm dev`. The first run takes
+a few minutes and ends with:
 
-1. installs all Python packages of the mode into `.venv/` (editable),
-2. installs all npm packages into `node_modules/`,
-3. builds all extensions, `core` first,
-4. links the extensions of the mode into JupyterLab, so your changes show up
-   without reinstalling.
-
-It ends with `Ready: teacher mode`.
+```
+Ready: choice-cells (packages/choice-cells packages/core)
+```
 
 **4. Activate the environment**
 
@@ -138,14 +142,25 @@ It ends with `Ready: teacher mode`.
 source .venv/bin/activate
 ```
 
-**5. Check that JupyterLab sees the extensions**
+**5. Check the setup**
 
 ```bash
-jupyter labextension list
+jlpm dev:status
 ```
 
-You should see four `@e2xgrader/*` extensions marked `enabled OK`: `core`,
-`choice-cells`, `diagram-cell` and your mode (`teacher` or `student`).
+shows the package you set up and, for every package, whether it is installed
+and linked into JupyterLab:
+
+```
+Setup: choice-cells
+
+package          installed  linked
+choice-cells     yes        yes
+core             yes        yes
+diagram-cell     no         no
+student          no         no
+teacher          no         no
+```
 
 **6. Start JupyterLab**
 
@@ -159,7 +174,7 @@ jupyter lab
 
 ## 5. Everyday development
 
-### Every new terminal
+### 5.1 Every new terminal
 
 ```bash
 conda activate e2xgrader-dev     # 1. only if you use conda: provides node and uv
@@ -169,12 +184,32 @@ source .venv/bin/activate        # 2. provides jlpm, jupyter, python, pytest
 The order matters: whatever you activate last comes first on the `PATH`, and
 `jlpm`, `jupyter` and `python` must come from `.venv/`.
 
-### The development loop
+### 5.2 Which setup do I need?
+
+| I want to work on...                                     | Command                                                | The setup contains                |
+| -------------------------------------------------------- | ------------------------------------------------------ | --------------------------------- |
+| a cell, e.g. the choice cells                            | `jlpm dev choice-cells`                                | core, choice-cells                |
+| a cell, and create or edit it with the teacher interface | `jlpm dev teacher`                                     | core, both cells, teacher         |
+| core's code: Python server code, TypeScript API, tests   | `jlpm dev core`                                        | core                              |
+| core, and see the changes in JupyterLab                  | a package that uses core, e.g. `jlpm dev choice-cells` | that package and its dependencies |
+| the student interface                                    | `jlpm dev student`                                     | core, both cells, student         |
+| the teacher interface                                    | `jlpm dev teacher`                                     | core, both cells, teacher         |
+
+The rule behind the table: a setup contains the package you name and everything
+it depends on (see the tree in [section 1](#1-how-this-repository-is-organized)).
+To work on several packages at once, choose the one that depends on all of them.
+Changes in any package of the setup show up in JupyterLab.
+
+Cells work on their own: with `jlpm dev choice-cells`, a notebook can use choice
+cells without the teacher or student interface. Creating them through the
+interface needs `teacher`.
+
+### 5.3 The development loop
 
 Use two terminals:
 
 ```bash
-jlpm watch      # terminal 1: rebuilds every package of your mode on each change
+jlpm watch      # terminal 1: rebuilds the packages of your setup on every change
 jupyter lab     # terminal 2
 ```
 
@@ -183,40 +218,95 @@ jupyter lab     # terminal 2
 | TypeScript or CSS                               | wait for `jlpm watch`, refresh the browser |
 | Python                                          | restart `jupyter lab`                      |
 | Settings schema (`schema/`)                     | restart `jlpm watch` and `jupyter lab`     |
-| Dependencies, or you pulled changes from others | run `jlpm dev:<mode>` again                |
+| Dependencies, or you pulled changes from others | run `jlpm dev <package>` again             |
 
-### Switching modes
+### 5.4 Switching and cleaning up
 
-Stop `jlpm watch` and `jupyter lab`, then:
+Stop `jlpm watch` and `jupyter lab` first. Then:
 
-```bash
-jlpm dev:student     # or: jlpm dev:teacher
-```
+| Command              | When                                                         | What it does                                                                                       |
+| -------------------- | ------------------------------------------------------------ | -------------------------------------------------------------------------------------------------- |
+| `jlpm dev <package>` | you want to work on something else                           | switches directly: removes what does not belong to the new setup, adds what is missing             |
+| `jlpm dev:status`    | you are not sure what is set up                              | shows the current setup and warns if something is out of place                                     |
+| `jlpm dev:clean`     | you want a neutral state                                     | removes the setup and the build output; `.venv` and `node_modules` stay, so the next setup is fast |
+| `jlpm dev:reset`     | something is broken, or you want to start like a fresh clone | like `dev:clean`, and also deletes `.venv` and `node_modules`                                      |
 
-This removes the other mode completely and sets up the new one.
+After `jlpm dev:reset`, `jlpm` is gone too; set up again with
+`bash scripts/dev.sh <package>`.
 
-### Command overview
+### 5.5 Behind the scenes
+
+You do not need this section for daily work. It explains what the commands do,
+and why some obvious alternatives break things.
+
+**`jlpm dev <package>`** (`scripts/dev.sh`):
+
+1. **Removes the JupyterLab links of all our packages** from `.venv`. If uv
+   uninstalled a package while its link still existed, it would delete the
+   package's build output through the link.
+2. **Installs the Python packages:**
+   `uv sync --package <python name> --group dev`. uv installs the package and
+   everything it depends on and removes everything else. `--group dev` adds the
+   development tools ([6.3](#63-python-development-tools)).
+   `SKIP_JUPYTER_BUILDER=1` stops uv from building the JavaScript itself: uv
+   would build all packages in parallel, and their `jlpm install` steps would
+   collide in the shared `node_modules`.
+3. **Determines the packages of the setup** from what uv installed
+   (`uv export --package …`). This list is used by the next steps and by
+   `jlpm watch`.
+4. **Builds the JavaScript:** `jlpm install`, then builds only these packages,
+   one after another and in dependency order (`core` first).
+5. **Links the packages into JupyterLab** (`jupyter-builder develop`), so new
+   builds show up without reinstalling, and records the package name in
+   `.venv/e2xgrader-dev-setup` for `jlpm dev:status`.
+
+**`jlpm watch`** (`scripts/watch.sh`) watches the packages that `jlpm dev`
+linked, and only those. For a package that is not installed,
+`jupyter-builder watch` would install it with `pip`, and could put student and
+teacher into the same environment.
+
+**`jlpm dev:clean`** removes the links, uninstalls our packages
+(`uv sync --no-install-workspace`) and deletes the build output.
+Third-party packages stay installed. **`jlpm dev:reset`** additionally deletes
+`.venv` and `node_modules`.
+
+Both scripts use `jlpm`, `jupyter` and `jupyter-builder` from `.venv`, even if
+another environment comes first on your `PATH`.
+
+**Therefore, do not call these directly:**
+
+- `uv sync` and `uv run`: both sync the environment on their own, without the
+  safeguards above.
+- `pip install`: installs outside of uv's control.
+- `jupyter-builder develop` or `jupyter-builder watch` in a package outside
+  your setup.
+
+### 5.6 Command overview
 
 All commands run from the repository root:
 
-| Command                                 | What it does                                          |
-| --------------------------------------- | ----------------------------------------------------- |
-| `jlpm dev:teacher` / `jlpm dev:student` | Set up or switch the mode (install, build, link)      |
-| `jlpm watch`                            | Rebuild all packages of the active mode on changes    |
-| `jlpm build`                            | Build all packages once, in dependency order          |
-| `jlpm test`                             | Run the Jest tests of all packages                    |
-| `pytest packages/core`                  | Run the Python tests of a package                     |
-| `jlpm lint:check`                       | Check formatting and lint rules (as CI does)          |
-| `jlpm lint`                             | Fix formatting and lint problems where possible       |
-| `jlpm deps:check` / `jlpm deps:fix`     | Check / align npm dependency versions across packages |
-| `jlpm clean`                            | Delete build output of all packages                   |
+| Command                             | What it does                                              |
+| ----------------------------------- | --------------------------------------------------------- |
+| `jlpm dev <package>`                | Set up a package and its dependencies, or switch to it    |
+| `jlpm dev:status`                   | Show the current setup                                    |
+| `jlpm dev:clean` / `jlpm dev:reset` | Remove the setup / go back to the state of a fresh clone  |
+| `jlpm watch`                        | Rebuild the packages of the setup on every change         |
+| `jlpm build`                        | Build all packages once, in dependency order              |
+| `jlpm test`                         | Run the Jest tests of all packages                        |
+| `pytest packages/core`              | Run the Python tests of core                              |
+| `jlpm lint:check`                   | Check formatting and lint rules                           |
+| `jlpm lint`                         | Fix formatting and lint problems where possible           |
+| `jlpm deps:check` / `jlpm deps:fix` | Check / align npm dependency versions across packages     |
+| `jlpm clean`                        | Delete the build output of all packages (the setup stays) |
 
-To run a package's own script, use `jlpm workspace <npm name> <script>`, e.g.
-`jlpm workspace @e2xgrader/core test`.
+To run a script of a single package, use `jlpm workspace <npm name> <script>`,
+e.g. `jlpm workspace @e2xgrader/choice-cells test` or `… build`. Use
+`jlpm workspace <npm name> watch` only for packages of your setup
+(see [5.5](#55-behind-the-scenes)).
 
 ## 6. Dependencies
 
-### npm dependencies
+### 6.1 npm dependencies
 
 ```bash
 jlpm workspace @e2xgrader/core add <package>        # runtime dependency
@@ -227,19 +317,19 @@ jlpm deps:check
 If several packages use the same dependency, they must use the same version.
 `jlpm deps:check` reports differences and `jlpm deps:fix` aligns them.
 
-### Python dependencies
+### 6.2 Python dependencies
 
 ```bash
 uv add --no-sync --package e2xgrader-core <package>
-jlpm dev:<mode>
+jlpm dev <package>          # your current setup, see jlpm dev:status
 ```
 
 `uv add` updates the package's `pyproject.toml` and `uv.lock`. Without
-`--no-sync`, it would also reinstall the environment without your mode and
-without the extension builds. `jlpm dev:<mode>` installs the new dependency
-the right way.
+`--no-sync`, it would also sync the environment on its own, without the
+safeguards of `jlpm dev` ([5.5](#55-behind-the-scenes)). Running
+`jlpm dev <package>` again installs the new dependency the right way.
 
-### Python development tools
+### 6.3 Python development tools
 
 Tools that only developers need (like `pytest`) are listed in the root
 `pyproject.toml` as a _dependency group_:
@@ -251,9 +341,9 @@ dev = ["e2xgrader_core[test]"]
 
 This means: "for development, also install core together with its `test`
 extra". The `test` extra in `packages/core/pyproject.toml` lists the actual
-tools. uv installs the `dev` group on every sync, so `jlpm dev:<mode>` brings
-the tools along. Dependency groups are never published, so users of
-`pip install e2xgrader` do not get them.
+tools. `jlpm dev` installs this group in every setup (`--group dev`).
+Dependency groups are never published, so users of `pip install e2xgrader`
+do not get them.
 
 Only core is listed because only core has Python tests. Change the group when:
 
@@ -262,10 +352,10 @@ Only core is listed because only core has Python tests. Change the group when:
 - **every developer needs another Python tool:** add it directly, e.g.
   `dev = ["e2xgrader_core[test]", "ruff"]`.
 
-Then run `jlpm dev:<mode>` and commit `uv.lock` together with
+Then run `jlpm dev <package>` and commit `uv.lock` together with
 `pyproject.toml`.
 
-### Dependencies between our own packages
+### 6.4 Dependencies between our own packages
 
 When one package depends on another package from this repository, use a normal
 version range that includes the current local version.
@@ -299,12 +389,16 @@ The root `pyproject.toml` lists every internal package under
 ## 7. Testing and linting
 
 ```bash
-jlpm test                                   # Jest tests of all packages
-jlpm workspace @e2xgrader/core test         # Jest tests of one package
-pytest packages/core                        # Python tests (pytest comes with jlpm dev:*)
-jlpm lint:check                             # what CI checks
-jlpm lint                                   # fix what can be fixed automatically
+jlpm test                                     # Jest tests of all packages
+jlpm workspace @e2xgrader/choice-cells test   # Jest tests of one package
+pytest packages/core                          # Python tests of core
+jlpm lint:check                               # check formatting and lint rules
+jlpm lint                                     # fix what can be fixed automatically
 ```
+
+`jlpm test` runs the Jest tests of all packages, also of packages outside your
+setup. `pytest packages/core` works in every setup, because every setup
+contains core and the development tools.
 
 Linting runs once for the whole repository with one configuration (ESLint,
 Prettier, Stylelint). Packages have no lint configuration of their own.
@@ -424,22 +518,27 @@ other packages.
 
 ```bash
 jlpm deps:fix              # align dependency versions with the other packages
-jlpm dev:<mode>            # install, build and link, including the new package
+jlpm dev my-cell           # install, build and link the new package and core
 jlpm lint                  # format the generated code with the repository's rules
 jlpm lint:check && jlpm test
-jupyter labextension list  # the new extension should be listed as enabled OK
+jlpm dev:status            # my-cell should be installed and linked
 ```
 
-`jlpm dev:*` and `jlpm watch` pick up new packages automatically.
+`jlpm dev`, `jlpm dev:status` and `jlpm watch` pick up new packages
+automatically.
 
 ## 9. Troubleshooting
+
+When something looks wrong, start with `jlpm dev:status`. It shows what is set
+up and warns if installed and linked packages do not match. Running
+`jlpm dev <package>` again repairs most problems.
 
 ### `The engine "yarn" is incompatible with this module ... Got "1.x"`
 
 You are using `jlpm` from an old JupyterLab 3 environment. Activate `.venv`
-after your conda environment (see [every new terminal](#every-new-terminal)),
-or call `.venv/bin/jlpm` directly. On a fresh clone, run
-`bash scripts/dev-mode.sh <mode>` first, which creates `.venv`.
+after your conda environment (see [5.1](#51-every-new-terminal)), or call
+`.venv/bin/jlpm` directly. On a fresh clone, run
+`bash scripts/dev.sh <package>` first, which creates `.venv`.
 
 ### `Please install Node.js and npm before continuing installation`
 
@@ -449,21 +548,27 @@ e.g. by activating your conda environment first, then `.venv`.
 ### `While persisting ... ENOENT` or `Failed to build e2xgrader-...` during `uv sync`
 
 A bare `uv sync` builds all extensions in parallel, and their `jlpm install`
-steps collide in the shared `node_modules`. Use `jlpm dev:<mode>` instead.
+steps collide in the shared `node_modules`. Use `jlpm dev <package>` instead.
 
 ### Both student and teacher appear in `jupyter labextension list`
 
-Run `jlpm dev:<mode>` to reset the environment to one mode. Also avoid
-`uv sync --all-packages`, and running `jupyter-builder watch` inside the other
-mode's package: both would install it. `jlpm watch` skips the other mode for
-you.
+Something was installed outside of `jlpm dev`, e.g. with `uv sync`, `pip` or
+`jupyter-builder watch`. Run `jlpm dev <package>` to get a clean setup.
 
-### `jlpm watch` says `No mode set up`
+### `jlpm watch` fails with `An error occurred` and `pip install -e`
 
-Run `jlpm dev:student` or `jlpm dev:teacher` first.
+`jupyter-builder watch` tried to install a package that is not part of your
+setup, or a `jupyter-builder` from another environment was used. Use
+`jlpm watch` from the repository root; it watches only your setup and uses the
+tools from `.venv`.
+
+### `jlpm watch` says `Nothing is set up`
+
+Run `jlpm dev <package>` first.
 
 ### My changes do not show up in JupyterLab
 
-Check that `jlpm watch` is running without errors, then reload the browser
-(for Python changes: restart `jupyter lab`). If it still does not work, run
-`jlpm dev:<mode>` again; it rebuilds everything and restores the links.
+Check `jlpm dev:status`: the package must be installed **and** linked. Make sure
+`jlpm watch` is running without errors, then refresh the browser (for Python
+changes: restart `jupyter lab`). If it still does not work, run
+`jlpm dev <package>` again; it rebuilds everything and restores the links.
