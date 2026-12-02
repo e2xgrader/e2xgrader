@@ -187,7 +187,7 @@ export namespace DiagramEditor {
   export function getElementData(elem: HTMLElement): string {
     const name = elem.nodeName.toLowerCase();
 
-    let attribute = '';
+    let attribute: string;
     if (name === 'svg') {
       attribute = 'content';
     } else if (name === 'img') {
