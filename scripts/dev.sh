@@ -4,6 +4,7 @@
 # Usage:
 #   jlpm dev <package>   set up <package> (a folder name in packages/), e.g. jlpm dev choice-cells
 #                        On a fresh clone, jlpm does not exist yet: bash scripts/dev.sh <package>
+#   jlpm dev:status      show the current setup
 #   jlpm dev:clean       remove the current setup (.venv and node_modules stay, so the next setup is fast)
 #   jlpm dev:reset       back to the state of a fresh clone (also deletes .venv and node_modules)
 #
@@ -18,9 +19,12 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 LINKS=".venv/share/jupyter/labextensions"
+# Name of the package the current setup was created for (inside .venv, so it
+# disappears together with the setup).
+STATE=".venv/e2xgrader-dev-setup"
 
 usage() {
-  echo "Usage: jlpm dev <package> | jlpm dev:clean | jlpm dev:reset" >&2
+  echo "Usage: jlpm dev <package> | jlpm dev:status | jlpm dev:clean | jlpm dev:reset" >&2
   echo "Packages: $(ls packages | tr '\n' ' ')" >&2
   exit 1
 }
@@ -86,14 +90,59 @@ setup() {
     jupyter-builder develop --overwrite "$d"
   done
 
+  echo "$1" > "$STATE"
+
   echo
   echo "Ready: $1 (${dirs[*]})"
   echo "Start JupyterLab with: .venv/bin/jupyter lab"
 }
 
+status() {
+  if [[ ! -d .venv ]]; then
+    echo "Nothing is set up (no .venv). Set up a package with: bash scripts/dev.sh <package>"
+    return
+  fi
+  require
+
+  local installed
+  installed="$(uv pip list 2> /dev/null | awk 'NR > 2 { print tolower($1) }')"
+
+  local dir py link inst rows=() any=0 inconsistent=0
+  for dir in packages/*/; do
+    dir="${dir%/}"
+    [[ -f "$dir/package.json" ]] || continue
+    py="$(python_name "$dir" | tr '[:upper:]_' '[:lower:]-')"
+    grep -qx "$py" <<< "$installed" && inst="yes" || inst="no"
+    # "copy": installed without a link, so changes would not show up in JupyterLab.
+    link="$LINKS/$(npm_name "$dir")"
+    if [[ -L "$link" ]]; then link="yes"; elif [[ -e "$link" ]]; then link="copy"; else link="no"; fi
+    [[ "$inst" == "yes" || "$link" != "no" ]] && any=1
+    [[ "$inst" == "$link" ]] || inconsistent=1
+    rows+=("$(printf "%-16s %-10s %s" "$(basename "$dir")" "$inst" "$link")")
+  done
+
+  if [[ -f "$STATE" ]]; then
+    echo "Setup: $(cat "$STATE")"
+  elif (( any )); then
+    echo "Setup: unknown (not created by jlpm dev)"
+  else
+    echo "Setup: none. Set up a package with: jlpm dev <package>"
+    return
+  fi
+  echo
+  printf "%-16s %-10s %s\n" "package" "installed" "linked"
+  printf "%s\n" "${rows[@]}"
+
+  if (( inconsistent )); then
+    echo
+    echo "Installed and linked packages do not match. Repair with: jlpm dev <package>"
+  fi
+}
+
 clean() {
   require
   remove_links
+  rm -f "$STATE"
   if [[ -d .venv ]]; then
     # Uninstall our packages, keep the third-party dependencies.
     SKIP_JUPYTER_BUILDER=1 uv sync --no-install-workspace --group dev
@@ -113,6 +162,7 @@ reset() {
 
 case "${1:-}" in
   "") usage ;;
+  status) status ;;
   clean) clean ;;
   reset) reset ;;
   *) setup "$1" ;;
