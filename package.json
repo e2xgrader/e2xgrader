@@ -2,6 +2,9 @@
   "name": "e2xgrader-monorepo",
   "private": true,
   "description": "Monorepo for the e2xgrader JupyterLab extension suite",
+  "engines": {
+    "yarn": ">=3.0.0"
+  },
   "workspaces": [
     "packages/*"
   ],
@@ -13,7 +16,12 @@
     "clean": "jlpm workspaces foreach -pv --exclude e2xgrader-monorepo run clean:all",
     "lint": "jlpm workspaces foreach -pv --exclude e2xgrader-monorepo run lint",
     "lint:check": "jlpm workspaces foreach -pv --exclude e2xgrader-monorepo run lint:check",
-    "test": "jlpm workspaces foreach -tv --exclude e2xgrader-monorepo run test"
+    "test": "jlpm workspaces foreach -tv --exclude e2xgrader-monorepo run test",
+    "deps:check": "syncpack lint",
+    "deps:fix": "syncpack fix"
+  },
+  "devDependencies": {
+    "syncpack": "^15.3.5"
   },
   "resolutions": {
     "lib0": "0.2.111",

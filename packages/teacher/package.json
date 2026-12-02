@@ -70,12 +70,12 @@
         "@jupyterlab/notebook-extension": "^4.5.11",
         "@jupyterlab/settingregistry": "^4.5.11",
         "@jupyterlab/ui-components": "^4.5.11",
-        "@lumino/messaging": "^2.0.4",
+        "@lumino/messaging": "^2.0.5",
         "react": "^18.0.0"
     },
     "devDependencies": {
-        "@jupyterlab/builder": "^4.0.0",
-        "@jupyterlab/testutils": "^4.0.0",
+        "@jupyterlab/builder": "^4.5.10",
+        "@jupyterlab/testutils": "^4.5.10",
         "@types/jest": "^29.2.0",
         "@types/json-schema": "^7.0.11",
         "@types/react": "^18.0.26",

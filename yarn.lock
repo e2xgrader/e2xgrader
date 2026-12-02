@@ -1643,8 +1643,8 @@ __metadata:
   dependencies:
     "@e2xgrader/core": ^0.1.0-a4
     "@jupyterlab/application": ^4.5.11
-    "@jupyterlab/builder": ^4.0.0
-    "@jupyterlab/testutils": ^4.0.0
+    "@jupyterlab/builder": ^4.5.10
+    "@jupyterlab/testutils": ^4.5.10
     "@lumino/coreutils": ^2.2.3
     "@lumino/widgets": ^2.9.0
     "@types/jest": ^29.2.0
@@ -1678,17 +1678,17 @@ __metadata:
   resolution: "@e2xgrader/core@workspace:packages/core"
   dependencies:
     "@jupyter/ydoc": ^4.1.1
-    "@jupyterlab/application": ^4.5.10
+    "@jupyterlab/application": ^4.5.11
     "@jupyterlab/builder": ^4.5.10
-    "@jupyterlab/cells": ^4.5.10
-    "@jupyterlab/codeeditor": ^4.5.10
+    "@jupyterlab/cells": ^4.5.11
+    "@jupyterlab/codeeditor": ^4.5.11
     "@jupyterlab/coreutils": ^6.5.10
     "@jupyterlab/docmanager-extension": ^4.5.10
-    "@jupyterlab/notebook": ^4.5.10
+    "@jupyterlab/notebook": ^4.5.11
     "@jupyterlab/services": ^7.5.10
-    "@jupyterlab/settingregistry": ^4.5.10
+    "@jupyterlab/settingregistry": ^4.5.11
     "@jupyterlab/testutils": ^4.5.10
-    "@jupyterlab/ui-components": ^4.5.10
+    "@jupyterlab/ui-components": ^4.5.11
     "@lumino/commands": ^2.3.4
     "@lumino/coreutils": ^2.2.3
     "@lumino/messaging": ^2.0.5
@@ -1727,9 +1727,9 @@ __metadata:
   dependencies:
     "@e2xgrader/core": ^0.1.0-a4
     "@jupyterlab/application": ^4.5.11
-    "@jupyterlab/builder": ^4.0.0
+    "@jupyterlab/builder": ^4.5.10
     "@jupyterlab/settingregistry": ^4.5.11
-    "@jupyterlab/testutils": ^4.0.0
+    "@jupyterlab/testutils": ^4.5.10
     "@lumino/coreutils": ^2.2.3
     "@lumino/widgets": ^2.9.0
     "@types/jest": ^29.2.0
@@ -1763,19 +1763,19 @@ __metadata:
   resolution: "@e2xgrader/student@workspace:packages/student"
   dependencies:
     "@e2xgrader/core": ^0.1.0-a4
-    "@jupyterlab/application": ^4.0.0
+    "@jupyterlab/application": ^4.5.11
     "@jupyterlab/apputils": ^4.5.2
-    "@jupyterlab/builder": ^4.0.0
-    "@jupyterlab/cells": ^4.4.2
+    "@jupyterlab/builder": ^4.5.10
+    "@jupyterlab/cells": ^4.5.11
     "@jupyterlab/nbformat": ^4.4.2
-    "@jupyterlab/notebook": ^4.4.2
-    "@jupyterlab/settingregistry": ^4.0.0
-    "@jupyterlab/testutils": ^4.0.0
+    "@jupyterlab/notebook": ^4.5.11
+    "@jupyterlab/settingregistry": ^4.5.11
+    "@jupyterlab/testutils": ^4.5.10
     "@jupyterlab/translation": ^4.4.2
-    "@jupyterlab/ui-components": ^4.4.2
-    "@lumino/commands": ^2.3.2
-    "@lumino/coreutils": ^2.2.1
-    "@lumino/messaging": ^2.0.3
+    "@jupyterlab/ui-components": ^4.5.11
+    "@lumino/commands": ^2.3.4
+    "@lumino/coreutils": ^2.2.3
+    "@lumino/messaging": ^2.0.5
     "@types/jest": ^29.2.0
     "@types/json-schema": ^7.0.11
     "@types/react": ^18.0.26
@@ -1809,15 +1809,15 @@ __metadata:
     "@e2xgrader/core": ^0.1.0-a4
     "@jupyter/ydoc": ^4.1.1
     "@jupyterlab/application": ^4.5.11
-    "@jupyterlab/builder": ^4.0.0
+    "@jupyterlab/builder": ^4.5.10
     "@jupyterlab/cells": ^4.5.11
     "@jupyterlab/codeeditor": ^4.5.11
     "@jupyterlab/notebook": ^4.5.11
     "@jupyterlab/notebook-extension": ^4.5.11
     "@jupyterlab/settingregistry": ^4.5.11
-    "@jupyterlab/testutils": ^4.0.0
+    "@jupyterlab/testutils": ^4.5.10
     "@jupyterlab/ui-components": ^4.5.11
-    "@lumino/messaging": ^2.0.4
+    "@lumino/messaging": ^2.0.5
     "@types/jest": ^29.2.0
     "@types/json-schema": ^7.0.11
     "@types/react": ^18.0.26
@@ -2300,7 +2300,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@jupyterlab/application@npm:^4.0.0, @jupyterlab/application@npm:^4.5.10, @jupyterlab/application@npm:^4.5.11, @jupyterlab/application@npm:^4.6.6":
+"@jupyterlab/application@npm:^4.5.11, @jupyterlab/application@npm:^4.6.6":
   version: 4.6.6
   resolution: "@jupyterlab/application@npm:4.6.6"
   dependencies:
@@ -2371,7 +2371,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@jupyterlab/builder@npm:^4.0.0, @jupyterlab/builder@npm:^4.5.10":
+"@jupyterlab/builder@npm:^4.5.10":
   version: 4.5.11
   resolution: "@jupyterlab/builder@npm:4.5.11"
   dependencies:
@@ -2434,7 +2434,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@jupyterlab/cells@npm:^4.4.2, @jupyterlab/cells@npm:^4.5.10, @jupyterlab/cells@npm:^4.5.11, @jupyterlab/cells@npm:^4.6.6":
+"@jupyterlab/cells@npm:^4.5.11, @jupyterlab/cells@npm:^4.6.6":
   version: 4.6.6
   resolution: "@jupyterlab/cells@npm:4.6.6"
   dependencies:
@@ -2470,7 +2470,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@jupyterlab/codeeditor@npm:^4.5.10, @jupyterlab/codeeditor@npm:^4.5.11, @jupyterlab/codeeditor@npm:^4.6.6":
+"@jupyterlab/codeeditor@npm:^4.5.11, @jupyterlab/codeeditor@npm:^4.6.6":
   version: 4.6.6
   resolution: "@jupyterlab/codeeditor@npm:4.6.6"
   dependencies:
@@ -2890,7 +2890,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@jupyterlab/notebook@npm:^4.4.2, @jupyterlab/notebook@npm:^4.5.10, @jupyterlab/notebook@npm:^4.5.11, @jupyterlab/notebook@npm:^4.6.6":
+"@jupyterlab/notebook@npm:^4.5.11, @jupyterlab/notebook@npm:^4.6.6":
   version: 4.6.6
   resolution: "@jupyterlab/notebook@npm:4.6.6"
   dependencies:
@@ -3030,7 +3030,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@jupyterlab/settingregistry@npm:^4.0.0, @jupyterlab/settingregistry@npm:^4.5.10, @jupyterlab/settingregistry@npm:^4.5.11, @jupyterlab/settingregistry@npm:^4.6.6":
+"@jupyterlab/settingregistry@npm:^4.5.11, @jupyterlab/settingregistry@npm:^4.6.6":
   version: 4.6.6
   resolution: "@jupyterlab/settingregistry@npm:4.6.6"
   dependencies:
@@ -3101,7 +3101,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@jupyterlab/testutils@npm:^4.0.0, @jupyterlab/testutils@npm:^4.5.10":
+"@jupyterlab/testutils@npm:^4.5.10":
   version: 4.6.6
   resolution: "@jupyterlab/testutils@npm:4.6.6"
   dependencies:
@@ -3150,7 +3150,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@jupyterlab/ui-components@npm:^4.4.2, @jupyterlab/ui-components@npm:^4.5.10, @jupyterlab/ui-components@npm:^4.5.11, @jupyterlab/ui-components@npm:^4.6.6":
+"@jupyterlab/ui-components@npm:^4.5.11, @jupyterlab/ui-components@npm:^4.6.6":
   version: 4.6.6
   resolution: "@jupyterlab/ui-components@npm:4.6.6"
   dependencies:
@@ -3365,7 +3365,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@lumino/commands@npm:^2.3.2, @lumino/commands@npm:^2.3.3, @lumino/commands@npm:^2.3.4":
+"@lumino/commands@npm:^2.3.3, @lumino/commands@npm:^2.3.4":
   version: 2.3.4
   resolution: "@lumino/commands@npm:2.3.4"
   dependencies:
@@ -3380,7 +3380,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@lumino/coreutils@npm:^1.11.0 || ^2.0.0, @lumino/coreutils@npm:^1.11.0 || ^2.2.2, @lumino/coreutils@npm:^2.2.1, @lumino/coreutils@npm:^2.2.2, @lumino/coreutils@npm:^2.2.3":
+"@lumino/coreutils@npm:^1.11.0 || ^2.0.0, @lumino/coreutils@npm:^1.11.0 || ^2.2.2, @lumino/coreutils@npm:^2.2.2, @lumino/coreutils@npm:^2.2.3":
   version: 2.2.3
   resolution: "@lumino/coreutils@npm:2.2.3"
   dependencies:
@@ -3422,7 +3422,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@lumino/messaging@npm:^2.0.3, @lumino/messaging@npm:^2.0.4, @lumino/messaging@npm:^2.0.5":
+"@lumino/messaging@npm:^2.0.4, @lumino/messaging@npm:^2.0.5":
   version: 2.0.5
   resolution: "@lumino/messaging@npm:2.0.5"
   dependencies:
@@ -6069,6 +6069,8 @@ __metadata:
 "e2xgrader-monorepo@workspace:.":
   version: 0.0.0-use.local
   resolution: "e2xgrader-monorepo@workspace:."
+  dependencies:
+    syncpack: ^15.3.5
   languageName: unknown
   linkType: soft
 
@@ -10105,6 +10107,97 @@ __metadata:
     "@dual-bundle/import-meta-resolve": ^4.2.1
     "@pkgr/core": ^0.3.6
   checksum: ad9bfd47562a7e1f212408f443093adcf5ddd4466231f8c0a0796d5064c87f8eef4d5f000c7e935e5fa7394f61ce88c749eb637341e71863677e698521395426
+  languageName: node
+  linkType: hard
+
+"syncpack-darwin-arm64@npm:15.3.5":
+  version: 15.3.5
+  resolution: "syncpack-darwin-arm64@npm:15.3.5"
+  conditions: os=darwin & cpu=arm64
+  languageName: node
+  linkType: hard
+
+"syncpack-darwin-x64@npm:15.3.5":
+  version: 15.3.5
+  resolution: "syncpack-darwin-x64@npm:15.3.5"
+  conditions: os=darwin & cpu=x64
+  languageName: node
+  linkType: hard
+
+"syncpack-linux-arm64-musl@npm:15.3.5":
+  version: 15.3.5
+  resolution: "syncpack-linux-arm64-musl@npm:15.3.5"
+  conditions: os=linux & cpu=arm64
+  languageName: node
+  linkType: hard
+
+"syncpack-linux-arm64@npm:15.3.5":
+  version: 15.3.5
+  resolution: "syncpack-linux-arm64@npm:15.3.5"
+  conditions: os=linux & cpu=arm64
+  languageName: node
+  linkType: hard
+
+"syncpack-linux-x64-musl@npm:15.3.5":
+  version: 15.3.5
+  resolution: "syncpack-linux-x64-musl@npm:15.3.5"
+  conditions: os=linux & cpu=x64
+  languageName: node
+  linkType: hard
+
+"syncpack-linux-x64@npm:15.3.5":
+  version: 15.3.5
+  resolution: "syncpack-linux-x64@npm:15.3.5"
+  conditions: os=linux & cpu=x64
+  languageName: node
+  linkType: hard
+
+"syncpack-windows-arm64@npm:15.3.5":
+  version: 15.3.5
+  resolution: "syncpack-windows-arm64@npm:15.3.5"
+  conditions: os=win32 & cpu=arm64
+  languageName: node
+  linkType: hard
+
+"syncpack-windows-x64@npm:15.3.5":
+  version: 15.3.5
+  resolution: "syncpack-windows-x64@npm:15.3.5"
+  conditions: os=win32 & cpu=x64
+  languageName: node
+  linkType: hard
+
+"syncpack@npm:^15.3.5":
+  version: 15.3.5
+  resolution: "syncpack@npm:15.3.5"
+  dependencies:
+    syncpack-darwin-arm64: 15.3.5
+    syncpack-darwin-x64: 15.3.5
+    syncpack-linux-arm64: 15.3.5
+    syncpack-linux-arm64-musl: 15.3.5
+    syncpack-linux-x64: 15.3.5
+    syncpack-linux-x64-musl: 15.3.5
+    syncpack-windows-arm64: 15.3.5
+    syncpack-windows-x64: 15.3.5
+  dependenciesMeta:
+    syncpack-darwin-arm64:
+      optional: true
+    syncpack-darwin-x64:
+      optional: true
+    syncpack-linux-arm64:
+      optional: true
+    syncpack-linux-arm64-musl:
+      optional: true
+    syncpack-linux-x64:
+      optional: true
+    syncpack-linux-x64-musl:
+      optional: true
+    syncpack-windows-arm64:
+      optional: true
+    syncpack-windows-x64:
+      optional: true
+  bin:
+    syncpack: index.cjs
+  checksum: 405805d55f52dcfb6d1abe67dc74273fa560bf28c6f40115b71d9c5f017fdfbfacf7eb7b44fa8768efe34f13bdb5668ae075a95974a245444ab76f53a9aa1a0d
   languageName: node
   linkType: hard
 

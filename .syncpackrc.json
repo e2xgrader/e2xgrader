@@ -1,0 +1,12 @@
+{
+  "$schema": "./node_modules/syncpack/schema.json",
+  "source": ["packages/*/package.json"],
+  "semverGroups": [
+    {
+      "label": "Internal packages: ^ range of the local version, not workspace: (see CONTRIBUTING.md)",
+      "dependencies": ["$LOCAL"],
+      "dependencyTypes": ["!local"],
+      "range": "^"
+    }
+  ]
+}
