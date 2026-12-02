@@ -467,7 +467,9 @@ Suggested answers:
 
 - kind: `frontend` (or `frontend-and-server` if it needs Python server code)
 - labextension name: `@e2xgrader/my-cell`
-- Python package name: `e2xgrader_my_cell`
+- Python package name: `e2xgrader_my_cell` (suggested from the labextension
+  name; accept it)
+- repository URL: the URL of this repository (required)
 - AI coding assistant rules: no
 
 `--skip-tasks` skips the template's optional post-generation steps. The
@@ -542,6 +544,10 @@ module.exports = require('../../jest.config.base')(__dirname);
 
 - Remove the `[tool.jupyter-releaser.options]` and
   `[tool.jupyter-releaser.hooks]` sections.
+- Remove the `dev` extra under `[project.optional-dependencies]` (it lists
+  `jupyterlab` and `jupyter-builder`), and the section header if it is then
+  empty. It would be published with the package; here, `jlpm dev` provides
+  these tools.
 - If the package uses core, add it to `dependencies`, e.g.
   `"e2xgrader_core>=0.1.0a4,<0.2"`.
 
@@ -554,11 +560,13 @@ module.exports = require('../../jest.config.base')(__dirname);
 
 **7. Replace the development sections of `packages/my-cell/README.md`**
 (everything from `## Contributing` on) with a pointer to this guide, like the
-other packages.
+other packages. Do not skip this: those sections link to the package's own
+`CONTRIBUTING.md`, which step 2 deleted.
 
 **8. Install, build and check**
 
 ```bash
+jlpm install               # register the new package first (see below)
 jlpm deps:fix              # align dependency versions with the other packages
 jlpm dev my-cell           # install, build and link the new package and core
 jlpm lint                  # format the generated code with the repository's rules
@@ -566,7 +574,9 @@ jlpm lint:check && jlpm test
 jlpm dev:status            # my-cell should be installed and linked
 ```
 
-`jlpm dev`, `jlpm dev:status` and `jlpm watch` pick up new packages
+Run `jlpm install` first: until the new package is registered, every `jlpm`
+command fails with `Expected workspace … to have been resolved`. After that,
+`jlpm dev`, `jlpm dev:status` and `jlpm watch` pick up the new package
 automatically.
 
 ## 9. Troubleshooting
@@ -586,6 +596,11 @@ after your conda environment (see [5.1](#51-every-new-terminal)), or call
 
 `jlpm` from `.venv` cannot find Node.js. Make sure `node --version` works,
 e.g. by activating your conda environment first, then `.venv`.
+
+### `Expected workspace ... to have been resolved. Run "yarn install"`
+
+A package was added to `packages/` (e.g. by you, or in changes you pulled) and
+is not registered yet. Run `jlpm install`.
 
 ### `While persisting ... ENOENT` or `Failed to build e2xgrader-...` during `uv sync`
 
