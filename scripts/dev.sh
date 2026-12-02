@@ -95,7 +95,7 @@ setup() {
 
   echo
   echo "Ready: $1 (${dirs[*]})"
-  echo "Start JupyterLab with: jlpm lab"
+  echo "Start JupyterLab in your notebook folder with: bash $PWD/scripts/lab.sh"
 }
 
 status() {

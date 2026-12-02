@@ -164,15 +164,30 @@ teacher          no         no
 
 **6. Start JupyterLab**
 
+JupyterLab starts in the directory you call it from. Keep your test notebooks
+or test course in a folder outside the repository, and start JupyterLab there
+with `scripts/lab.sh`:
+
 ```bash
-jlpm lab
+mkdir -p ~/e2x-playground && cd ~/e2x-playground
+bash <path to the repository>/scripts/lab.sh
 ```
 
-Options are passed on to JupyterLab, e.g. `jlpm lab --port 8889`. Use
-`jlpm lab` rather than `jupyter lab`: a plain `jupyter lab` also reads your
-personal Jupyter config in `~/.jupyter` and `~/.local/share/jupyter`, and old
-files there can break e2xgrader in confusing ways. `jlpm lab` uses
-`.jupyter-dev/` in the repository instead ([5.5](#55-behind-the-scenes)).
+An alias in your `~/.bashrc` or `~/.zshrc` saves typing:
+
+```bash
+alias e2xlab='bash <path to the repository>/scripts/lab.sh'
+```
+
+Options are passed on to JupyterLab, e.g. `e2xlab --port 8889`. Inside the
+repository, `jlpm lab` does the same; it works from the root, but not from
+inside `packages/`.
+
+Use `scripts/lab.sh` rather than `jupyter lab`: a plain `jupyter lab` also
+reads your personal Jupyter config in `~/.jupyter` and `~/.local/share/jupyter`,
+and old files there can break e2xgrader in confusing ways. `scripts/lab.sh`
+uses `.jupyter-dev/` in the repository instead, no matter where you start it
+([5.5](#55-behind-the-scenes)).
 
 > **VS Code:** select `.venv/bin/python` as the Python interpreter
 > (_Python: Select Interpreter_). Otherwise the editor reports packages as
@@ -215,20 +230,20 @@ interface needs `teacher`.
 Use two terminals:
 
 ```bash
-jlpm watch      # terminal 1: rebuilds the packages of your setup on every change
-jlpm lab        # terminal 2: starts JupyterLab
+jlpm watch      # terminal 1, in the repository: rebuilds the packages of your setup on every change
+e2xlab          # terminal 2, in your notebook folder: starts JupyterLab (see step 6 in section 4)
 ```
 
 | You changed...                                  | Then...                                    |
 | ----------------------------------------------- | ------------------------------------------ |
 | TypeScript or CSS                               | wait for `jlpm watch`, refresh the browser |
-| Python                                          | restart `jlpm lab`                         |
-| Settings schema (`schema/`)                     | restart `jlpm watch` and `jlpm lab`        |
+| Python                                          | restart JupyterLab                         |
+| Settings schema (`schema/`)                     | restart `jlpm watch` and JupyterLab        |
 | Dependencies, or you pulled changes from others | run `jlpm dev <package>` again             |
 
 ### 5.4 Switching and cleaning up
 
-Stop `jlpm watch` and `jlpm lab` first. Then:
+Stop `jlpm watch` and JupyterLab first. Then:
 
 | Command              | When                                                         | What it does                                                                                       |
 | -------------------- | ------------------------------------------------------------ | -------------------------------------------------------------------------------------------------- |
@@ -273,12 +288,13 @@ linked, and only those. For a package that is not installed,
 `jupyter-builder watch` would install it with `pip`, and could put student and
 teacher into the same environment.
 
-**`jlpm lab`** (`scripts/lab.sh`) starts `jupyter lab` from `.venv`. Jupyter
+**`scripts/lab.sh`** (or `jlpm lab`) starts `jupyter lab` from `.venv`, in the
+directory you call it from. Jupyter
 normally reads config and data from three places: your home directory
 (`~/.jupyter`, `~/.local/share/jupyter`), the active environment (`.venv`) and
 system folders (`/etc/jupyter`, `/usr/local/share/jupyter`); `jupyter --paths`
 lists them. The home directory applies to _every_ environment, so an old config
-file or extension there affects this repository too. `jlpm lab` replaces it with
+file or extension there affects this repository too. The script replaces it with
 `.jupyter-dev/` in the repository (not committed):
 
 - `.jupyter-dev/config`: config files, JupyterLab settings and workspaces. Put
@@ -316,6 +332,7 @@ All commands run from the repository root:
 | `jlpm dev:clean` / `jlpm dev:reset` | Remove the setup / go back to the state of a fresh clone  |
 | `jlpm watch`                        | Rebuild the packages of the setup on every change         |
 | `jlpm lab`                          | Start JupyterLab, isolated from your `~/.jupyter` config  |
+|                                     | (from anywhere: `bash <repository>/scripts/lab.sh`)       |
 | `jlpm build`                        | Build all packages once, in dependency order              |
 | `jlpm test`                         | Run the Jest tests of all packages                        |
 | `pytest packages/core`              | Run the Python tests of core                              |
@@ -595,19 +612,19 @@ Run `jlpm dev <package>` first.
 
 Check `jlpm dev:status`: the package must be installed **and** linked. Make sure
 `jlpm watch` is running without errors, then refresh the browser (for Python
-changes: restart `jlpm lab`). If it still does not work, run
+changes: restart JupyterLab). If it still does not work, run
 `jlpm dev <package>` again; it rebuilds everything and restores the links.
 
 ### `No nbgrader_config.py file found` when JupyterLab starts
 
 Harmless. nbgrader looks for this file in the directory JupyterLab starts in
 and in the Jupyter config folders. You only need one to work with a course
-(e.g. the teacher interface).
+(e.g. the teacher interface); then start JupyterLab in the course directory.
 
 ### JupyterLab behaves differently than on a colleague's machine
 
 Old config or extensions in your home directory (`~/.jupyter`,
 `~/.local/share/jupyter`) apply to every environment. Start JupyterLab with
-`jlpm lab`, which ignores them (see [5.5](#55-behind-the-scenes)). If the
+`scripts/lab.sh`, which ignores them (see [5.5](#55-behind-the-scenes)). If the
 problem only appears with a plain `jupyter lab`, look for the cause in the
 folders that `jupyter --paths` lists.
