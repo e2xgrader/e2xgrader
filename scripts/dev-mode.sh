@@ -9,7 +9,7 @@
 #   1. removes the old extension links from .venv
 #   2. installs the Python packages of the mode (without building JS)
 #   3. builds the JS of all packages, in dependency order
-#   4. links only the extensions of the chosen mode into JupyterLab
+#   4. links only the extensions of the chosen mode into JupyterLab (jupyter-builder develop)
 #
 # Requires uv and Node.js on PATH.
 
@@ -43,7 +43,7 @@ jlpm build
 
 # 4. Link the extensions of this mode, so `jlpm build` / `jlpm watch` changes show up.
 for pkg in core choice-cells diagram-cell "$mode"; do
-  jupyter labextension develop --overwrite "packages/$pkg"
+  jupyter-builder develop --overwrite "packages/$pkg"
 done
 
 echo
