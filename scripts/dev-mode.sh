@@ -42,7 +42,11 @@ jlpm install
 jlpm build
 
 # 4. Link the extensions of this mode, so `jlpm build` / `jlpm watch` changes show up.
-for pkg in core choice-cells diagram-cell "$mode"; do
+#    That is every package except the other mode; new packages are picked up automatically.
+if [[ "$mode" == "student" ]]; then other="teacher"; else other="student"; fi
+for dir in packages/*/; do
+  pkg="$(basename "$dir")"
+  [[ "$pkg" == "$other" || ! -f "$dir/package.json" ]] && continue
   jupyter-builder develop --overwrite "packages/$pkg"
 done
 
