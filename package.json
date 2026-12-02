@@ -1,30 +1,49 @@
 {
-  "name": "e2xgrader-monorepo",
-  "private": true,
-  "description": "Monorepo for the e2xgrader JupyterLab extension suite",
-  "engines": {
-    "yarn": ">=3.0.0"
-  },
-  "workspaces": [
-    "packages/*"
-  ],
-  "scripts": {
-    "build": "jlpm workspaces foreach -tv --exclude e2xgrader-monorepo run build",
-    "build:prod": "jlpm workspaces foreach -tv --exclude e2xgrader-monorepo run build:prod",
-    "dev:student": "bash scripts/dev-mode.sh student",
-    "dev:teacher": "bash scripts/dev-mode.sh teacher",
-    "clean": "jlpm workspaces foreach -pv --exclude e2xgrader-monorepo run clean:all",
-    "lint": "jlpm workspaces foreach -pv --exclude e2xgrader-monorepo run lint",
-    "lint:check": "jlpm workspaces foreach -pv --exclude e2xgrader-monorepo run lint:check",
-    "test": "jlpm workspaces foreach -tv --exclude e2xgrader-monorepo run test",
-    "deps:check": "syncpack lint",
-    "deps:fix": "syncpack fix"
-  },
-  "devDependencies": {
-    "syncpack": "^15.3.5"
-  },
-  "resolutions": {
-    "lib0": "0.2.111",
-    "webpack": "5.106.0"
-  }
+    "name": "e2xgrader-monorepo",
+    "version": "0.0.0",
+    "private": true,
+    "description": "Monorepo for the e2xgrader JupyterLab extension suite",
+    "engines": {
+        "yarn": ">=3.0.0"
+    },
+    "workspaces": [
+        "packages/*"
+    ],
+    "scripts": {
+        "build": "jlpm workspaces foreach -tv --exclude e2xgrader-monorepo run build",
+        "build:prod": "jlpm workspaces foreach -tv --exclude e2xgrader-monorepo run build:prod",
+        "dev:student": "bash scripts/dev-mode.sh student",
+        "dev:teacher": "bash scripts/dev-mode.sh teacher",
+        "clean": "jlpm workspaces foreach -pv --exclude e2xgrader-monorepo run clean:all",
+        "test": "jlpm workspaces foreach -tv --exclude e2xgrader-monorepo run test",
+        "lint": "jlpm stylelint && jlpm prettier && jlpm eslint",
+        "lint:check": "jlpm stylelint:check && jlpm prettier:check && jlpm eslint:check",
+        "eslint": "jlpm eslint:check --fix",
+        "eslint:check": "eslint --cache \"packages/*/src/**/*.{ts,tsx}\"",
+        "prettier": "jlpm prettier:base --write --list-different",
+        "prettier:base": "prettier \"**/*{.ts,.tsx,.js,.jsx,.mjs,.css,.json,.md}\"",
+        "prettier:check": "jlpm prettier:base --check",
+        "stylelint": "jlpm stylelint:check --fix",
+        "stylelint:check": "stylelint --cache \"packages/*/style/**/*.css\"",
+        "deps:check": "syncpack lint",
+        "deps:fix": "syncpack fix"
+    },
+    "devDependencies": {
+        "@eslint/js": "^10.0.1",
+        "eslint": "^10.16.0",
+        "eslint-config-prettier": "^10.1.9",
+        "eslint-plugin-prettier": "^5.5.7",
+        "prettier": "^3.10.1",
+        "stylelint": "^18.1.0",
+        "stylelint-config-recommended": "^19.1.0",
+        "stylelint-config-standard": "^41.1.0",
+        "stylelint-prettier": "^5.1.0",
+        "syncpack": "^15.3.5",
+        "typescript": "^5.9.3",
+        "typescript-eslint": "^8.74.0"
+    },
+    "resolutions": {
+        "lib0": "0.2.111",
+        "webpack": "5.106.0"
+    }
 }

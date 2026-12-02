@@ -25,13 +25,13 @@ To keep using it, pin the version: `pip install "e2xgrader<1"`.
 
 This repository is a monorepo. The `e2xgrader` package above only bundles these components:
 
-| Package | Purpose |
-|---|---|
-| `e2xgrader_core` | Shared core and API for cell plugins |
-| `e2xgrader_choice_cells` | Single and multiple choice cells |
-| `e2xgrader_diagram_cell` | Diagram cell |
-| `e2xgrader_student` | Student interface |
-| `e2xgrader_teacher` | Teacher interface |
+| Package                  | Purpose                              |
+| ------------------------ | ------------------------------------ |
+| `e2xgrader_core`         | Shared core and API for cell plugins |
+| `e2xgrader_choice_cells` | Single and multiple choice cells     |
+| `e2xgrader_diagram_cell` | Diagram cell                         |
+| `e2xgrader_student`      | Student interface                    |
+| `e2xgrader_teacher`      | Teacher interface                    |
 
 ## Development
 

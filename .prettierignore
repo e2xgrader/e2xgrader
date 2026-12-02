@@ -1,0 +1,8 @@
+node_modules
+.venv
+**/lib
+**/coverage
+# Python package folders: generated files (labextension, locale, templates)
+packages/*/e2xgrader_*
+# Playwright test projects keep their own formatting
+**/ui-tests/package.json
