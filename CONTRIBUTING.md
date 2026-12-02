@@ -237,8 +237,10 @@ Stop `jlpm watch` and `jlpm lab` first. Then:
 | `jlpm dev:clean`     | you want a neutral state                                     | removes the setup and the build output; `.venv` and `node_modules` stay, so the next setup is fast |
 | `jlpm dev:reset`     | something is broken, or you want to start like a fresh clone | like `dev:clean`, also deletes `.venv`, `node_modules` and `.jupyter-dev` (JupyterLab settings)    |
 
-After `jlpm dev:reset`, `jlpm` is gone too; set up again with
-`bash scripts/dev.sh <package>`.
+After `jlpm dev:reset`, the `jlpm` from `.venv` is gone too; set up again with
+`bash scripts/dev.sh <package>`. If `jlpm` still runs, it comes from another
+environment (e.g. a conda environment with JupyterLab); one from JupyterLab 3
+fails with `The engine "yarn" is incompatible` (see [9](#9-troubleshooting)).
 
 ### 5.5 Behind the scenes
 
@@ -595,6 +597,12 @@ Check `jlpm dev:status`: the package must be installed **and** linked. Make sure
 `jlpm watch` is running without errors, then refresh the browser (for Python
 changes: restart `jlpm lab`). If it still does not work, run
 `jlpm dev <package>` again; it rebuilds everything and restores the links.
+
+### `No nbgrader_config.py file found` when JupyterLab starts
+
+Harmless. nbgrader looks for this file in the directory JupyterLab starts in
+and in the Jupyter config folders. You only need one to work with a course
+(e.g. the teacher interface).
 
 ### JupyterLab behaves differently than on a colleague's machine
 
