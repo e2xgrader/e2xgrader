@@ -1,18 +1,17 @@
 import { TranslationBundle } from '@jupyterlab/translation';
-import { E2xGraderCellRegistry, E2xGraderMetadata } from '@e2xgrader/core';
+import { E2xGraderCellRegistry } from '@e2xgrader/core';
 import { CommandRegistry } from '@lumino/commands';
 import { INotebookTracker, Notebook } from '@jupyterlab/notebook';
-import { showTaskPropertiesDialog } from '../task-properties/taskPropertiesDialog';
-import { Dialog } from '@jupyterlab/apputils';
-import { ISettingRegistry } from '@jupyterlab/settingregistry';
+import {
+  TeacherNotebookActions
+} from "./TeacherNotebookActions";
 const INVALID_CELL_TYPE_ERROR_MESSAGE: string = 'ERROR: invalid cell type';
 
 export class AddPluginTaskCommand implements CommandRegistry.ICommandOptions {
   constructor(
     private _tracker: INotebookTracker,
     private _cellRegistry: E2xGraderCellRegistry.IE2xGraderCellRegistry,
-    private _trans: TranslationBundle,
-    private _settings: ISettingRegistry.ISettings
+    private _trans: TranslationBundle
   ) {}
 
   label = (args: any): string => {
@@ -46,51 +45,7 @@ export class AddPluginTaskCommand implements CommandRegistry.ICommandOptions {
       return;
     }
 
-    const addTask: (
-      task?: E2xGraderMetadata.IE2xGraderTaskMetadata,
-      points?: number
-    ) => Promise<void> = async (
-      task: E2xGraderMetadata.IE2xGraderTaskMetadata = E2xGraderMetadata.getNewTaskMetadata(),
-      points: number = 0
-    ) => {
-      const plugin: E2xGraderCellRegistry.IE2xGraderCellPlugin | undefined =
-        this._cellRegistry.getPlugin(
-          (args as AddPluginTaskCommand.IArgs).cellType
-        );
-      if (!plugin) {
-        return;
-      }
-      const newCellIndex: number = notebook.activeCellIndex + 1;
-      notebook.model?.sharedModel.insertCells(
-        newCellIndex,
-        plugin.getTaskPreset(task, points)
-      );
-      notebook.activeCellIndex = newCellIndex;
-    };
-
-    if (
-      this._settings.get('show_add_task_properties_dialog').composite as boolean
-    ) {
-      return showTaskPropertiesDialog(
-        notebook,
-        this._trans,
-        undefined,
-        true
-      ).then(
-        (
-          result: Dialog.IResult<{
-            task: E2xGraderMetadata.IE2xGraderTaskMetadata;
-            points?: number;
-          }>
-        ) => {
-          if (result.button.accept) {
-            return addTask(result.value!.task, result.value!.points);
-          }
-        }
-      );
-    } else {
-      return addTask();
-    }
+    return TeacherNotebookActions.createPluginTask(notebook, this._trans, this._cellRegistry, (args as AddPluginTaskCommand.IArgs).cellType);
   };
 
   private isInvalidArgs(args: any): boolean {
