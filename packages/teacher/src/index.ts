@@ -113,6 +113,7 @@ const authoringCommandsPlugin: JupyterFrontEndPlugin<void> = {
     const settings: ISettingRegistry.ISettings = await settingsRegistry.load(
       '@e2xgrader/teacher:plugin'
     );
+    console.log(settings);
 
     console.log(_app.commands);
     _app.commands.addCommand(
@@ -149,12 +150,21 @@ const authoringCommandsPlugin: JupyterFrontEndPlugin<void> = {
 
     _app.commands.addCommand(
       AddNbGraderTaskCommand.COMMAND_ID,
-      new AddNbGraderTaskCommand(_app, tracker, trans, settings)
+      new AddNbGraderTaskCommand(tracker, trans)
     );
+    commandPalette.addItem({
+      command: AddNbGraderTaskCommand.COMMAND_ID,
+      category: 'e2xgrader'
+    });
+
     _app.commands.addCommand(
       AddPluginTaskCommand.COMMAND_ID,
-      new AddPluginTaskCommand(tracker, cellRegistry, trans, settings)
+      new AddPluginTaskCommand(tracker, cellRegistry, trans)
     );
+    commandPalette.addItem({
+      command: AddPluginTaskCommand.COMMAND_ID,
+      category: 'e2xgrader'
+    });
 
     toolbarWidgetRegistry.addFactory<NotebookPanel>(
       PRIMARY_NOTEBOOK_TOOLBAR_FACTORY_ID,

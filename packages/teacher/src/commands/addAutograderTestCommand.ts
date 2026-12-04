@@ -3,10 +3,12 @@ import { INotebookTracker, Notebook } from '@jupyterlab/notebook';
 import { TranslationBundle } from '@jupyterlab/translation';
 import {
   GradingCellModel,
-  CellPresets,
-  NbGraderAutograding
+  E2xGraderMetadata
 } from '@e2xgrader/core';
 import { getCurrentGradingCell } from '../util/AuthoringCommands';
+import {
+  TeacherNotebookActions
+} from "./TeacherNotebookActions";
 
 export class AddAutograderTestCommand
   implements CommandRegistry.ICommandOptions
@@ -34,24 +36,13 @@ export class AddAutograderTestCommand
     const currentGradingCell: GradingCellModel | undefined =
       getCurrentGradingCell(this._tracker);
     const notebook: Notebook | undefined = this._tracker.currentWidget?.content;
-    if (!currentGradingCell || !notebook || this.isInvalidArgs(args)) {
+    const taskMetadata: E2xGraderMetadata.IE2xGraderTaskMetadata | undefined = currentGradingCell?.task;
+
+    if (!currentGradingCell || !notebook || this.isInvalidArgs(args) ||!taskMetadata) {
       return;
     }
-    const newCellIndex: number = notebook.activeCellIndex + 1;
-    notebook.model?.sharedModel.insertCell(newCellIndex, {
-      ...CellPresets.getAutograderTestPreset(
-        currentGradingCell?.task,
-        (args as AddAutograderTestCommand.IArgs).points
-      ),
-      source:
-        NbGraderAutograding.TEST_START_DELIMITER +
-        '\n' +
-        this._trans.__(
-          '# Test\n' + '\n' + '# Please write your code test here.\n' + '\n'
-        ) +
-        NbGraderAutograding.TEST_END_DELIMITER
-    });
-    notebook.activeCellIndex = newCellIndex;
+
+    TeacherNotebookActions.addAutograderTest(notebook, this._trans, taskMetadata, (args as AddAutograderTestCommand.IArgs).points ?? 0)
   };
 
   private isInvalidArgs(args: any): boolean {

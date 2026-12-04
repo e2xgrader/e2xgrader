@@ -1,31 +1,21 @@
 import { CommandRegistry } from '@lumino/commands';
 import {
-  CellPresets,
-  E2xGraderMetadata,
-  IE2xCellMetadata,
-  NbGraderAutograding,
   NbgraderCellType,
   NbgraderCellTypes
 } from '@e2xgrader/core';
 import { TranslationBundle } from '@jupyterlab/translation';
 import { INotebookTracker, Notebook } from '@jupyterlab/notebook';
-import { JupyterFrontEnd } from '@jupyterlab/application';
-import { AddAutograderTestCommand } from './addAutograderTestCommand';
-import { AddTaskDescriptionCommand } from './addTaskDescriptionCommand';
-import { ISettingRegistry } from '@jupyterlab/settingregistry';
-import { showTaskPropertiesDialog } from '../task-properties/taskPropertiesDialog';
-import { Dialog } from '@jupyterlab/apputils';
-import { ICellMetadata } from '@jupyterlab/nbformat';
+import {
+  TeacherNotebookActions
+} from "./TeacherNotebookActions";
 
 type jupyterCellTypes = 'code' | 'markdown' | 'raw';
 const INVALID_CELL_TYPE_ERROR_MESSAGE: string = 'ERROR: invalid cell type';
 
 export class AddNbGraderTaskCommand implements CommandRegistry.ICommandOptions {
   constructor(
-    private _app: JupyterFrontEnd,
     private _tracker: INotebookTracker,
-    private _trans: TranslationBundle,
-    private _settings: ISettingRegistry.ISettings
+    private _trans: TranslationBundle
   ) {}
 
   label = (args: any): string => {
@@ -60,92 +50,10 @@ export class AddNbGraderTaskCommand implements CommandRegistry.ICommandOptions {
       return;
     }
 
-    const addTask: (
-      task?: E2xGraderMetadata.IE2xGraderTaskMetadata,
-      points?: number
-    ) => Promise<void> = async (
-      task?: E2xGraderMetadata.IE2xGraderTaskMetadata,
-      points: number = 0
-    ) => {
-      const cellType: jupyterCellTypes =
-        (args as AddNbGraderTaskCommand.IArgs).cellType ??
-        notebook.notebookConfig.defaultCell;
-      const nbGraderCellType:
-        | NbgraderCellType.MANUALLY_GRADED_ANSWER
-        | NbgraderCellType.AUTOGRADED_ANSWER = (
-        args as AddNbGraderTaskCommand.IArgs
-      ).nbGraderCellType;
-      const newCellIndex: number = notebook.activeCellIndex + 1;
+    const cellType: jupyterCellTypes = (args as AddNbGraderTaskCommand.IArgs).cellType ?? notebook.notebookConfig.defaultCell;
+    const nbGraderCellType: NbgraderCellType.MANUALLY_GRADED_ANSWER | NbgraderCellType.AUTOGRADED_ANSWER = (args as AddNbGraderTaskCommand.IArgs).nbGraderCellType;
 
-      const taskMetadata = E2xGraderMetadata.getNewTaskMetadata(task);
-
-      let source: string;
-      switch (cellType) {
-        case 'markdown':
-          source = this._trans.__(
-            '## Answer\n' + '\n' + 'Please write your markdown answer here.'
-          );
-          break;
-        case 'code':
-          source =
-            NbGraderAutograding.SOLUTION_START_DELIMITER +
-            '\n' +
-            this._trans.__(
-              '# Answer\n' +
-                '\n' +
-                '# Please write your code answer here.\n' +
-                '\n'
-            ) +
-            NbGraderAutograding.SOLUTION_END_DELIMITER;
-          break;
-        case 'raw':
-          source = this._trans.__(
-            'Answer\n' + '\n' + 'Write your answer here.\n' + '\n'
-          );
-          break;
-      }
-      notebook.model?.sharedModel.insertCell(newCellIndex, {
-        cell_type: cellType,
-        metadata: CellPresets.getCleanMetadata(nbGraderCellType, {
-          task: taskMetadata,
-          points
-        }) as ICellMetadata & IE2xCellMetadata,
-        source: source
-      });
-      notebook.activeCellIndex = newCellIndex;
-      if (nbGraderCellType === NbgraderCellType.AUTOGRADED_ANSWER) {
-        await this._app.commands.execute(AddAutograderTestCommand.COMMAND_ID, {
-          points: points
-        });
-      }
-      notebook.activeCellIndex = newCellIndex;
-      await this._app.commands.execute(AddTaskDescriptionCommand.COMMAND_ID);
-      notebook.activeCellIndex = newCellIndex;
-    };
-
-    if (
-      this._settings.get('show_add_task_properties_dialog').composite as boolean
-    ) {
-      return showTaskPropertiesDialog(
-        notebook,
-        this._trans,
-        undefined,
-        true
-      ).then(
-        (
-          result: Dialog.IResult<{
-            task: E2xGraderMetadata.IE2xGraderTaskMetadata;
-            points?: number;
-          }>
-        ) => {
-          if (result.button.accept) {
-            return addTask(result.value!.task, result.value!.points);
-          }
-        }
-      );
-    } else {
-      return addTask();
-    }
+    return TeacherNotebookActions.createNbGraderTask(notebook, this._trans, cellType, nbGraderCellType);
   };
 
   private isInvalidArgs(args: any): boolean {

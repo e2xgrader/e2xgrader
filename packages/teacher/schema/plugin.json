@@ -93,12 +93,6 @@
   "description": "@e2xgrader/teacher settings.",
   "type": "object",
   "properties": {
-    "show_add_task_properties_dialog": {
-      "title": "Show Add Task Dialog",
-      "description": "Will display a dialog upon creation of a new task, prompting the user provide a task name and define the number of points.",
-      "type": "boolean",
-      "default": true
-    }
   },
   "additionalProperties": false
 }
