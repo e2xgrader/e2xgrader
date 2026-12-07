@@ -2,9 +2,7 @@ import { TranslationBundle } from '@jupyterlab/translation';
 import { E2xGraderCellRegistry } from '@e2xgrader/core';
 import { CommandRegistry } from '@lumino/commands';
 import { INotebookTracker, Notebook } from '@jupyterlab/notebook';
-import {
-  TeacherNotebookActions
-} from "./TeacherNotebookActions";
+import { TeacherNotebookActions } from './TeacherNotebookActions';
 const INVALID_CELL_TYPE_ERROR_MESSAGE: string = 'ERROR: invalid cell type';
 
 export class AddPluginTaskCommand implements CommandRegistry.ICommandOptions {
@@ -45,7 +43,12 @@ export class AddPluginTaskCommand implements CommandRegistry.ICommandOptions {
       return;
     }
 
-    return TeacherNotebookActions.createPluginTask(notebook, this._trans, this._cellRegistry, (args as AddPluginTaskCommand.IArgs).cellType);
+    return TeacherNotebookActions.createPluginTask(
+      notebook,
+      this._trans,
+      this._cellRegistry,
+      (args as AddPluginTaskCommand.IArgs).cellType
+    );
   };
 
   private isInvalidArgs(args: any): boolean {

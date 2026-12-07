@@ -1,14 +1,9 @@
 import { CommandRegistry } from '@lumino/commands';
 import { INotebookTracker, Notebook } from '@jupyterlab/notebook';
 import { TranslationBundle } from '@jupyterlab/translation';
-import {
-  GradingCellModel,
-  E2xGraderMetadata
-} from '@e2xgrader/core';
+import { GradingCellModel, E2xGraderMetadata } from '@e2xgrader/core';
 import { getCurrentGradingCell } from '../util/AuthoringCommands';
-import {
-  TeacherNotebookActions
-} from "./TeacherNotebookActions";
+import { TeacherNotebookActions } from './TeacherNotebookActions';
 
 export class AddTaskDescriptionCommand
   implements CommandRegistry.ICommandOptions
@@ -36,13 +31,18 @@ export class AddTaskDescriptionCommand
     const currentGradingCell: GradingCellModel | undefined =
       getCurrentGradingCell(this._tracker);
     const notebook: Notebook | undefined = this._tracker.currentWidget?.content;
-    const taskMetadata: E2xGraderMetadata.IE2xGraderTaskMetadata | undefined = currentGradingCell?.task;
+    const taskMetadata: E2xGraderMetadata.IE2xGraderTaskMetadata | undefined =
+      currentGradingCell?.task;
 
     if (!currentGradingCell || !notebook || !taskMetadata) {
       return;
     }
 
-    TeacherNotebookActions.addTaskDescription(notebook, this._trans, taskMetadata);
+    TeacherNotebookActions.addTaskDescription(
+      notebook,
+      this._trans,
+      taskMetadata
+    );
   };
 }
 

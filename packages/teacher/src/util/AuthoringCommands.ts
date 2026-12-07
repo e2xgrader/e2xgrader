@@ -1,8 +1,12 @@
 import { INotebookTracker } from '@jupyterlab/notebook';
-import {GradingCellModel, NbgraderCellType, ToolbarDropdownComponent} from '@e2xgrader/core';
-import {TranslationBundle} from "@jupyterlab/translation";
-import {AddNbGraderTaskCommand} from "../commands/addNbGraderTaskCommand";
-import {CommandRegistry} from "@lumino/commands";
+import {
+  GradingCellModel,
+  NbgraderCellType,
+  ToolbarDropdownComponent
+} from '@e2xgrader/core';
+import { TranslationBundle } from '@jupyterlab/translation';
+import { AddNbGraderTaskCommand } from '../commands/addNbGraderTaskCommand';
+import { CommandRegistry } from '@lumino/commands';
 
 export type jupyterCellType = 'code' | 'markdown' | 'raw';
 
@@ -16,12 +20,15 @@ export function getCurrentGradingCell(
   return new GradingCellModel(selectedCells[0].model.sharedModel);
 }
 
-export function getDefaultNbGraderTaskCommands(commandRegistry: CommandRegistry, trans: TranslationBundle): ToolbarDropdownComponent.IDropdownCommandProps[] {
+export function getDefaultNbGraderTaskCommands(
+  commandRegistry: CommandRegistry,
+  trans: TranslationBundle
+): ToolbarDropdownComponent.IDropdownCommandProps[] {
   return getDefaultNbGraderTasks(trans).map(task => ({
     commands: commandRegistry,
     id: task.id,
     commandId: AddNbGraderTaskCommand.COMMAND_ID,
-    args : {
+    args: {
       cellType: task.cellType,
       nbGraderCellType: task.nbGraderCellType
     },
@@ -30,7 +37,12 @@ export function getDefaultNbGraderTaskCommands(commandRegistry: CommandRegistry,
   }));
 }
 
-export function getDefaultNbGraderTasks(trans: TranslationBundle): {id: string, cellType: jupyterCellType, nbGraderCellType: NbgraderCellType, label: string}[] {
+export function getDefaultNbGraderTasks(trans: TranslationBundle): {
+  id: string;
+  cellType: jupyterCellType;
+  nbGraderCellType: NbgraderCellType;
+  label: string;
+}[] {
   return [
     {
       id: 'e2xgrader-teacher-add-freetext-task',

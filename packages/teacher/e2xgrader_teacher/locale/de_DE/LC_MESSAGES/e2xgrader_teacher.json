@@ -20,6 +20,9 @@
     "%1 Task": [
         "%1 Aufgabe"
     ],
+    "A task color must be set!": [
+        "Eine Aufgabenfarbe muss angegeben werden!"
+    ],
     "Add Autograder Test Cell": [
         "Autograder Test Zelle Hinzuf\u00fcgen"
     ],
@@ -32,8 +35,14 @@
     "Add a autograder test that is linked to this cell": [
         "F\u00fcgt einen autograder test hinzu, welcher mit dieser Zelle verkn\u00fcpft ist."
     ],
+    "Add a autograder test that is linked to this task": [
+        "F\u00fcge einen autograder test hinzu, welcher mit dieser Aufgabe verkn\u00fcpft ist."
+    ],
     "Add a task description that is linked to this cell": [
         "F\u00fcgt eine Aufgabenstellung hinzu, welche mit dieser Zelle verkn\u00fcpft ist."
+    ],
+    "Add a task description that is linked to this task": [
+        "F\u00fcgt eine Aufgabenstellung hinzu, welche mit dieser Aufgabe verkn\u00fcpft ist."
     ],
     "Add new NbGrader Task": [
         "NbGrader Aufgabe Hinzuf\u00fcgen"
@@ -46,6 +55,9 @@
     ],
     "Cancel": [
         "Abbrechen"
+    ],
+    "Click to add a task.": [
+        "mit Aufgabe verkn\u00fcpfen"
     ],
     "Code Task (Automatically Graded)": [
         "Automatisch Bewertete Aufgabe"
@@ -63,9 +75,21 @@
         "Zelle L\u00f6schen",
         "Zellen L\u00f6schen"
     ],
+    "Delete only the selected cell": [
+        "Diese Zelle l\u00f6schen"
+    ],
+    "Delete the whole task": [
+        "Gesamte Aufgabe l\u00f6schen"
+    ],
+    "Delete the whole task and its children": [
+        "Gesamte Aufgabe mit Unteraufgaben l\u00f6schen"
+    ],
     "Delete this cell": [
         "Diese Zelle l\u00f6schen",
         "Diese %1 Zellen l\u00f6schen"
+    ],
+    "Deleting Task Cells": [
+        "Aufgabenzellen l\u00f6schen"
     ],
     "Dismiss": [
         "Abbrechen"
@@ -78,6 +102,12 @@
     ],
     "Other cells are linked to this solution cell. Proceeding with this action will break these links!": [
         "Andere Zellen sind mit dieser L\u00f6sungszelle verkn\u00fcpft. Wenn Sie fortfahren, werden diese Verkn\u00fcpfungen entfernt!"
+    ],
+    "Parent Task": [
+        "Freitext Aufgabe"
+    ],
+    "Please select a kind of task": [
+        "Bitte w\u00e4hlen Sie einen Aufgabentyp"
     ],
     "Points": [
         "Punktzahl"
@@ -100,6 +130,9 @@
     "Task": [
         "Aufgabe"
     ],
+    "Task Color": [
+        "Aufgabenverkn\u00fcpfung"
+    ],
     "Task Link": [
         "Aufgabenverkn\u00fcpfung"
     ],
@@ -109,11 +142,35 @@
     "Task Properties": [
         "Aufgabeneigenschaften"
     ],
+    "The color must pe provided in a 6-digit hexadecimal format with leading hash.": [
+        "Die Farbe muss im 6-stelligen Hexadezimalformat mit vorangestelltem Hash angegeben werden."
+    ],
+    "The selected cell is part of a task, that consists of multiple cells and has child-tasks. Do you want to delete to the whole task and its child-tasks?": [
+        "Die gew\u00e4hlte Zelle ist Teil einer Aufgaben, die aus mehreren Zellen besteht und Unteraufgaben besitzt. M\u00f6chten Sie die gesamte Aufgabe samt ihrer Unteraufgaben l\u00f6schen?"
+    ],
+    "The selected cell is part of a task, that consists of multiple cells. Do you want to delete to the whole task?": [
+        "Die gew\u00e4hlte Zelle ist Teil einer Aufgaben, die aus mehreren Zellen besteht. M\u00f6chten Sie die gesamte Aufgabe l\u00f6schen?"
+    ],
+    "This parent task cannot be selected because it creates a cyclic redundancy!": [
+        "Diese \u00fcbergeordnete Aufgabe kann nicht ausgew\u00e4hlt werden, da sie eine zyklische Abh\u00e4ngigkeit hervorruft!"
+    ],
     "This task name is already in use. Please choose a unique task name.": [
         "Dieser Aufgabenname wird bereits verwendet. Bitte w\u00e4hlen Sie einen eindeutigen Namen."
     ],
     "This task name is not unique!": [
         "Dieser Aufgabenname ist nicht eindeutig!"
+    ],
+    "[no task]": [
+        "mit Aufgabe verkn\u00fcpfen"
+    ],
+    "create new task": [
+        "Erzeugt eine neue %1 Aufgabe"
+    ],
+    "edit task properties": [
+        "Aufgabeneigenschaften"
+    ],
+    "link existing task": [
+        "mit Aufgabe verkn\u00fcpfen"
     ],
     "link to task": [
         "mit Aufgabe verkn\u00fcpfen"
@@ -132,5 +189,8 @@
     ],
     "toolbar\u0004Add NbGrader Task": [
         "NbGrader Aufgabe Hinzuf\u00fcgen"
+    ],
+    "toolbar\u0004Authoring Toolbar": [
+        "Autor:innen Toolbar"
     ]
 }

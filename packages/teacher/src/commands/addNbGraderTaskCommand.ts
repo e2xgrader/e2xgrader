@@ -1,13 +1,8 @@
 import { CommandRegistry } from '@lumino/commands';
-import {
-  NbgraderCellType,
-  NbgraderCellTypes
-} from '@e2xgrader/core';
+import { NbgraderCellType, NbgraderCellTypes } from '@e2xgrader/core';
 import { TranslationBundle } from '@jupyterlab/translation';
 import { INotebookTracker, Notebook } from '@jupyterlab/notebook';
-import {
-  TeacherNotebookActions
-} from "./TeacherNotebookActions";
+import { TeacherNotebookActions } from './TeacherNotebookActions';
 
 type jupyterCellTypes = 'code' | 'markdown' | 'raw';
 const INVALID_CELL_TYPE_ERROR_MESSAGE: string = 'ERROR: invalid cell type';
@@ -50,10 +45,21 @@ export class AddNbGraderTaskCommand implements CommandRegistry.ICommandOptions {
       return;
     }
 
-    const cellType: jupyterCellTypes = (args as AddNbGraderTaskCommand.IArgs).cellType ?? notebook.notebookConfig.defaultCell;
-    const nbGraderCellType: NbgraderCellType.MANUALLY_GRADED_ANSWER | NbgraderCellType.AUTOGRADED_ANSWER = (args as AddNbGraderTaskCommand.IArgs).nbGraderCellType;
+    const cellType: jupyterCellTypes =
+      (args as AddNbGraderTaskCommand.IArgs).cellType ??
+      notebook.notebookConfig.defaultCell;
+    const nbGraderCellType:
+      | NbgraderCellType.MANUALLY_GRADED_ANSWER
+      | NbgraderCellType.AUTOGRADED_ANSWER = (
+      args as AddNbGraderTaskCommand.IArgs
+    ).nbGraderCellType;
 
-    return TeacherNotebookActions.createNbGraderTask(notebook, this._trans, cellType, nbGraderCellType);
+    return TeacherNotebookActions.createNbGraderTask(
+      notebook,
+      this._trans,
+      cellType,
+      nbGraderCellType
+    );
   };
 
   private isInvalidArgs(args: any): boolean {

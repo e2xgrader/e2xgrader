@@ -49,7 +49,8 @@
   flex-direction: column;
   align-items: stretch;
 
-  .e2x-add-nbgrader-task-option-button, .e2x-add-plugin-task-option-button {
+  .e2x-add-nbgrader-task-option-button,
+  .e2x-add-plugin-task-option-button {
     background-color: var(--md-light-blue-100);
     color: var(--jp-ui-font-color1);
 
