@@ -127,7 +127,7 @@ const authoringCommandsPlugin: JupyterFrontEndPlugin<void> = {
     _app.commands.addKeyBinding({
       command: DeleteCellCommand.COMMAND_ID,
       keys: ['D', 'D'],
-      selector: '.jp-Notebook'
+      selector: '.jp-Notebook.jp-mod-commandMode:not(.jp-mod-readWrite) :focus'
     });
 
     _app.commands.addCommand(
