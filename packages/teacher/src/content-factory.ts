@@ -4,24 +4,31 @@ import { TeacherCellToolbar } from './cell-toolbar/toolbar';
 import { TranslationBundle } from '@jupyterlab/translation';
 import { ISettingRegistry } from '@jupyterlab/settingregistry';
 import { Signal } from '@lumino/signaling';
-import {Notebook, NotebookWindowedLayout} from "@jupyterlab/notebook";
-import {AddTaskNotebookFooter} from "./AddTaskNotebookFooter";
+import { Notebook, NotebookWindowedLayout } from '@jupyterlab/notebook';
+import { AddTaskNotebookFooter } from './AddTaskNotebookFooter';
 
 export class NotebookWithAddTaskFooter extends Notebook {
-  constructor(options: Notebook.IOptions, protected _cellRegistry?: E2xGraderCellRegistry.IE2xGraderCellRegistry) {
+  constructor(
+    options: Notebook.IOptions,
+    protected _cellRegistry?: E2xGraderCellRegistry.IE2xGraderCellRegistry
+  ) {
     super(options);
   }
 
   protected override addFooter() {
     const getCellRegistry = () => this._cellRegistry; //this is necessary because addFooter() is called by the superclass before this._cellRegistry is set inside the constructor
-    (this.layout as NotebookWindowedLayout).footer = new AddTaskNotebookFooter(this, getCellRegistry);
+    (this.layout as NotebookWindowedLayout).footer = new AddTaskNotebookFooter(
+      this,
+      getCellRegistry
+    );
   }
 }
 
 export class E2XContentFactoryTeacher extends E2XContentFactory {
   private readonly _cellMetaDataChange: Signal<E2XContentFactory, string>;
   private readonly _taskPropertiesChange: Signal<E2XContentFactory, string>;
-  private readonly _cellRegistry: E2xGraderCellRegistry.IE2xGraderCellRegistry | undefined;
+  private readonly _cellRegistry:
+    E2xGraderCellRegistry.IE2xGraderCellRegistry | undefined;
 
   constructor(
     options: Cell.ContentFactory.IOptions,

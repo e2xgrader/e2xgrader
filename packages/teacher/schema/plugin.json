@@ -92,7 +92,6 @@
   "title": "@e2xgrader/teacher",
   "description": "@e2xgrader/teacher settings.",
   "type": "object",
-  "properties": {
-  },
+  "properties": {},
   "additionalProperties": false
 }

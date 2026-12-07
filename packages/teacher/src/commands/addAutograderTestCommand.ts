@@ -1,14 +1,9 @@
 import { CommandRegistry } from '@lumino/commands';
 import { INotebookTracker, Notebook } from '@jupyterlab/notebook';
 import { TranslationBundle } from '@jupyterlab/translation';
-import {
-  GradingCellModel,
-  E2xGraderMetadata
-} from '@e2xgrader/core';
+import { GradingCellModel, E2xGraderMetadata } from '@e2xgrader/core';
 import { getCurrentGradingCell } from '../util/AuthoringCommands';
-import {
-  TeacherNotebookActions
-} from "./TeacherNotebookActions";
+import { TeacherNotebookActions } from './TeacherNotebookActions';
 
 export class AddAutograderTestCommand
   implements CommandRegistry.ICommandOptions
@@ -36,13 +31,24 @@ export class AddAutograderTestCommand
     const currentGradingCell: GradingCellModel | undefined =
       getCurrentGradingCell(this._tracker);
     const notebook: Notebook | undefined = this._tracker.currentWidget?.content;
-    const taskMetadata: E2xGraderMetadata.IE2xGraderTaskMetadata | undefined = currentGradingCell?.task;
+    const taskMetadata: E2xGraderMetadata.IE2xGraderTaskMetadata | undefined =
+      currentGradingCell?.task;
 
-    if (!currentGradingCell || !notebook || this.isInvalidArgs(args) ||!taskMetadata) {
+    if (
+      !currentGradingCell ||
+      !notebook ||
+      this.isInvalidArgs(args) ||
+      !taskMetadata
+    ) {
       return;
     }
 
-    TeacherNotebookActions.addAutograderTest(notebook, this._trans, taskMetadata, (args as AddAutograderTestCommand.IArgs).points ?? 0)
+    TeacherNotebookActions.addAutograderTest(
+      notebook,
+      this._trans,
+      taskMetadata,
+      (args as AddAutograderTestCommand.IArgs).points ?? 0
+    );
   };
 
   private isInvalidArgs(args: any): boolean {
