@@ -49,38 +49,20 @@
   flex-direction: column;
   align-items: stretch;
 
-  .e2x-add-nbgrader-task-option-button {
-    background-color: var(--md-grey-300);
+  .e2x-add-nbgrader-task-option-button, .e2x-add-plugin-task-option-button {
+    background-color: var(--md-light-blue-100);
     color: var(--jp-ui-font-color1);
 
     &:focus {
-      outline-color: var(--md-grey-300) !important;
+      outline-color: var(--md-light-blue-100) !important;
     }
 
     &:hover {
-      background-color: var(--md-grey-400);
+      background-color: var(--md-light-blue-200);
     }
 
     &:active {
-      background-color: var(--md-grey-500);
-      color: var(--jp-ui-inverse-font-color1);
-    }
-  }
-
-  .e2x-add-plugin-task-option-button {
-    background-color: var(--md-teal-200);
-    color: var(--jp-ui-font-color1);
-
-    &:focus {
-      outline-color: var(--md-teal-200) !important;
-    }
-
-    &:hover {
-      background-color: var(--md-teal-300);
-    }
-
-    &:active {
-      background-color: var(--md-teal-500);
+      background-color: var(--md-light-blue-400);
       color: var(--jp-ui-inverse-font-color1);
     }
   }
