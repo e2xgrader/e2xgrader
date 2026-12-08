@@ -134,6 +134,9 @@ JupyterHub, followed by the proxy name `e2xgrader-teacher/`.
 
 - **The app:** `e2xgrader_teacher` registers the proxy through the
   `jupyter_serverproxy_servers` entry point. Installing the package is enough.
+  This is the only reliable way: our hub images set
+  `JUPYTER_CONFIG_DIR=/opt/conda/etc/jupyter`, so user config in `~/.jupyter`
+  is not read in workspaces (found while testing the spike on the hubs).
 - **nbgrader's server extensions:** the teacher wheel installs a file in
   `etc/jupyter/jupyter_server_config.d/` that sets nbgrader's `formgrader`,
   `assignment_list`, `course_list` and `validate_assignment` server extensions
@@ -321,6 +324,7 @@ The throwaway prototype is on the branch `spike/fastapi-proxy`
 | OpenAPI export without server or course? | Yes. |
 | Read-only course directory? | Reads work, `actions` turn to `false`, writes get a 403 problem response. |
 | Start-up cost? | About 1.3 s for the first request, about 10 ms afterwards. |
+| Real JupyterHub deployments? | Yes, on two of our hubs, including one under a sub-path with several prefix segments (`/jupyterhub/uebung/user/<name>/`). The URL works with and without the trailing slash; nothing unusual arrives through the hubs' proxies. |
 
 Gaps the spike found, all scheduled for M3: problem+json for 422, the
 `frame-ancestors` CSP, errors in the OpenAPI document, exempting
