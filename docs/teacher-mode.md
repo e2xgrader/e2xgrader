@@ -1,0 +1,291 @@
+# Teacher mode: design and plan
+
+This document plans the port of the old e2xgrader teacher mode and of
+e2xauthoring into this monorepo. It records the decisions that have been made,
+the target architecture and the order in which we build it. Update it when a
+decision changes. Do not let the code drift away from it silently.
+
+Frontend conventions are in [`../frontend.md`](../frontend.md). This document
+only says where they apply and where we deviate from them. The backend follows
+the structure of e2x-course-hub's `course_service`.
+
+## 1. Goal
+
+One teacher experience in JupyterLab:
+
+- **Notebook authoring** inside JupyterLab. This exists already in
+  `packages/teacher/src`.
+- **One web app** for everything that used to be nbgrader's formgrader,
+  e2xgrader's formgrader pages and e2xauthoring's authoring UI: managing
+  assignments and students, grading, feedback, task pools, templates and
+  worksheets.
+
+### Non-goals
+
+- No jQuery, Backbone or Jinja page templates. The single exception is the HTML
+  shell that boots the app (frontend guide §12).
+- No reuse of nbgrader's formgrader UI or of its `/formgrader/api` endpoints
+  from the new app.
+- No compatibility with classic Notebook or nbclassic.
+
+## 2. Decisions
+
+| # | Decision | Reason |
+|---|---|---|
+| D1 | Authoring moves into `packages/teacher`. | It is teacher-only and shares the app, the backend and the API with grading. |
+| D2 | One Vite/React app, `teacher-ui`, for grading and authoring. It follows `frontend.md`. | One look and one codebase instead of three stacks. |
+| D3 | The API is a **FastAPI app run as a separate process behind `jupyter-server-proxy`**, listening on a Unix socket. | FastAPI gives OpenAPI, validation and dependency injection for free, and matches e2x-course-hub. A Jupyter server cannot host an ASGI app directly. Validated by the spike (§10). |
+| D4 | API models are Pydantic v2. `openapi.json` is exported by calling the app factory `create_app()`, without a running server or a course. | The router list exists in one place only; the export cannot drift from the routes. |
+| D5 | Every resource response contains an `actions` tree. | The course hub spawns a **read-only grader environment**, in which the course directory is mounted read-only. The UI has to hide write actions there. Enforcement stays in the backend. |
+| D6 | Submissions are rendered **server-side** with core's exporters and shown in a **sandboxed iframe**. | e2x cells render exactly as in feedback. Student HTML and JS cannot run in the grader's session. |
+| D7 | The app can be opened as a browser tab **and** in a JupyterLab tab (`IFrame` widget). | Same as nbgrader's formgrader. |
+| D8 | Mode = installed package. Installing `e2xgrader_teacher` enables teacher mode. | No `activate` CLI. |
+| D9 | Teacher mode switches off nbgrader's own UI (server extensions and labextension plugins). | There must be exactly one grading UI. |
+| D10 | `teacher-ui` is a `jlpm` workspace member with its own ESLint and Prettier config from `frontend.md`. | **Deviation from `frontend.md`**, which says `npm`. The monorepo is a yarn workspace. |
+| D11 | Only the parts of `E2XGraderAPI` that teacher needs move from `core` into the nbgrader backend. | `core` keeps what both student and teacher use. |
+| D12 | Feature scope (git, presets, worksheet wizard, …) is decided per milestone. | See §7. |
+| D13 | The service talks to a **backend contract** (Python `Protocol`s and our own domain models), never to nbgrader directly. `NbgraderBackend` is the first implementation; backends are loaded through the entry point group `e2xgrader_teacher.backends`. | nbgrader can later be replaced by our own implementation (in-process). Replacing the whole server side stays possible too, because the HTTP side is defined by the OpenAPI document. |
+| D14 | `packages/teacher` has **no Tornado server extension** of its own. It ships the proxy entry point, the FastAPI app and a config file that switches nbgrader off. | The API lives in the FastAPI process; nothing is left for a Tornado extension to do. |
+| D15 | Long-running operations (generate, release, collect, autograde, feedback) run as **background jobs** that the app polls. | jupyter-server-proxy cuts off requests after 300 s (spike finding), and autograding a course can take longer. |
+
+## 3. Architecture
+
+### 3.1 Package layout
+
+```text
+packages/teacher/
+├── src/                        JupyterLab extension: notebook authoring (exists),
+│                               commands that open the teacher app (new)
+├── e2xgrader_teacher/
+│   ├── errors.py               APIError hierarchy, framework-free
+│   ├── contract/               domain models + backend Protocols (D13)
+│   ├── backends/
+│   │   └── nbgrader/           the only package that imports nbgrader
+│   ├── authoring/              ported e2xauthoring logic (pools, templates, …)
+│   ├── loader.py               composition root: settings → backend (entry point)
+│   ├── service/                FastAPI
+│   │   ├── app.py              create_app(): routers, shell, static, handlers
+│   │   ├── __main__.py         started by jupyter-server-proxy
+│   │   ├── exception_handlers.py
+│   │   ├── security.py         XSRF dependency, CSP middleware
+│   │   ├── common/             dependencies + Annotated aliases
+│   │   ├── actions/            action models + builders
+│   │   └── <resource>/         router, schemas, assembler, dependencies
+│   └── proxy.py                jupyter-server-proxy entry point
+├── teacher-ui/                 Vite/React app (frontend.md §2 layout)
+├── scripts/export_openapi.py   calls create_app()
+├── openapi.json                generated, committed
+└── jupyter-config/             switches nbgrader's server extensions off (§3.3)
+```
+
+Per resource the service follows e2x-course-hub:
+
+| File | Job |
+|---|---|
+| `router.py` | Thin endpoints: call the backend, hand the result to the assembler |
+| `schemas.py` | Request and response models (`…Response`, `…Update`) |
+| `assembler.py` | Contract model → response, including `actions` |
+| `dependencies.py` | Factories and `Annotated` aliases (`…AssemblerDep`, `Loaded…`) |
+
+### 3.2 URLs and the proxy
+
+All URLs are under the Jupyter server's `base_url`, e.g. `/user/<name>/` on
+JupyterHub, followed by the proxy name `e2xgrader-teacher/`.
+
+| URL | What |
+|---|---|
+| `…/e2xgrader-teacher/app/*` | HTML shell (catch-all, so `BrowserRouter` deep links work) |
+| `…/e2xgrader-teacher/static/teacher-ui/*` | Vite bundle |
+| `…/e2xgrader-teacher/api/v1/*` | JSON API |
+| `…/e2xgrader-teacher/docs` | Interactive API docs |
+
+- The proxy forwards the **full path** (`absolute_url: True`), and the public
+  prefix is FastAPI's `root_path`. This is the ASGI convention. With a stripped
+  path, mounted sub-apps such as `StaticFiles` answer 404 (spike finding).
+- Routes and the OpenAPI paths are prefix-free (`/api/v1/...`).
+- The shell injects `window.__APP_CONFIG__`: `baseUrl`, `apiUrl`, and the
+  JupyterLab URLs the app links to (opening a notebook, the file browser). No
+  URL is hard-coded in the app. This fixes e2xauthoring's hard-coded
+  `/nbclassic/` links.
+- The proxy starts the process in **Jupyter's working directory**, not its
+  `root_dir`. nbgrader finds `nbgrader_config.py` because Jupyter is started in
+  the course directory, as is usual for nbgrader.
+- The first request after Jupyter starts takes about 1.3 s (process start);
+  later requests take about 10 ms.
+
+### 3.3 Mode switching and switching off nbgrader
+
+- **The app:** `e2xgrader_teacher` registers the proxy through the
+  `jupyter_serverproxy_servers` entry point. Installing the package is enough.
+- **nbgrader's server extensions:** the teacher wheel installs a file in
+  `etc/jupyter/jupyter_server_config.d/` that sets nbgrader's `formgrader`,
+  `assignment_list`, `course_list` and `validate_assignment` server extensions
+  to `false`.
+  - **Pitfall:** jupyter_server merges the `*.d/*.json` files in alphabetical
+    order, and the **later** file wins. A file named `e2xgrader_teacher.json`
+    sorts before nbgrader's `nbgrader.json` and would lose. The file must sort
+    after it, e.g. `nbgrader_disabled_by_e2xgrader_teacher.json`, with a
+    comment in the docs explaining why.
+- **nbgrader's labextension plugins:** `packages/teacher/package.json` lists
+  them under `jupyterlab.disabledExtensions`. JupyterLab honours this for
+  federated extensions, so no `page_config` file is needed.
+- **To verify in M1:** whether student mode needs the same treatment.
+  `core`'s assignment-list routes overlap with nbgrader's `assignment_list`
+  extension.
+
+### 3.4 Inside JupyterLab
+
+The teacher labextension adds commands, together with launcher and menu
+entries:
+
+- *Open e2xgrader* in a JupyterLab tab (`IFrame`, like nbgrader's
+  `FormgraderWidget`).
+- *Open e2xgrader in a new browser tab*.
+
+The proxy's own launcher entry is switched off in favour of these commands.
+
+## 4. API
+
+### 4.1 Conventions
+
+- **Errors:** an `APIError` hierarchy in `errors.py` (`NotFound`, `Conflict`,
+  `Forbidden`, …) with `type`, `title`, `status`, `detail` and `extra`, as in
+  e2x-course-hub. Backends raise these. `detail` is a sentence a user can read.
+- **Exception handlers:** `APIError` → `application/problem+json`. FastAPI's
+  `RequestValidationError` (422) must be turned into problem+json as well; its
+  default `{"detail": [...]}` breaks the contract (spike finding).
+- **Errors in the OpenAPI document:** routes declare the problem model in
+  `responses=`, so the frontend gets typed errors.
+- **Authentication:** done by Jupyter. An unauthenticated request gets a 302
+  to the HTML login page and never reaches the app. The frontend's `client.ts`
+  treats a redirect to the login page as "session expired".
+- **XSRF:** jupyter-server-proxy does **not** check it ("defer to proxied
+  apps"). A router-level dependency does a double-submit check: the `_xsrf`
+  cookie must match the `X-CSRFToken` (or `X-XSRFToken`) header on unsafe
+  methods. Requests with an `Authorization: token` header are exempt, as in
+  Jupyter, because browsers cannot forge that header.
+- **Framing:** proxied responses do not get Jupyter's CSP. A middleware sets
+  `Content-Security-Policy: frame-ancestors 'self'` on every response.
+- **Blocking code:** endpoints that call the backend are plain `def`, so
+  FastAPI runs them in its thread pool and nbgrader does not block the event
+  loop.
+- **Actions:** builders compute the `actions` tree from the `Course` (for now:
+  write actions follow `course.writable`). The backend enforces the same rule
+  and raises `Forbidden`.
+- **Background jobs (D15):** a long-running action is `POST
+  …/assignments/{id}/autograde` (etc.), which answers `202` with a job. The app
+  polls `GET …/jobs/{id}` until it is done. Jobs live in memory in the FastAPI
+  process; one job per assignment and action at a time.
+
+### 4.2 Resources (first draft, refined per milestone)
+
+| Resource | Operations |
+|---|---|
+| `context` | Course id, the `actions` root, nbgrader and e2xgrader versions |
+| `assignments` | List, create, update (due date), delete |
+| `assignments/{id}/…` | generate, release, unrelease, collect, autograde, generate feedback (with `hide_cells`), release feedback → jobs |
+| `jobs/{id}` | Status, log, result |
+| `assignments/{id}/submissions` | List, with scores |
+| `students` | List, create, update, delete |
+| `gradebook` | Scores per assignment, per notebook and per task |
+| `submissions/{id}` | Rendered cells, grades, comments, annotations; update a grade, comment or annotation |
+| `exports/grades` | CSV download |
+| `pools`, `pools/{pool}/tasks` | Create, copy, rename, delete |
+| `templates` | Create, copy, rename, delete, variables |
+| `assignments/{id}/worksheets` | Generate, list, delete |
+
+## 5. Grading view rendering (D6)
+
+- The backend converts a submission with core's exporters (`E2xGraderExporter`
+  and its templates) into HTML.
+- The app shows it in `<iframe sandbox srcdoc=…>` **without**
+  `allow-same-origin`. Student content cannot read cookies or call the API.
+- The grading controls (score, comment, annotation) are React components
+  outside the iframe.
+- **Open (decided in M8):** one iframe per cell with automatic height, or one
+  iframe per notebook with the controls in a side panel and `postMessage`
+  between them.
+
+## 6. Build and CI
+
+- `teacher-ui` scripts follow `frontend.md` §3, run with `jlpm`. Vite writes to
+  `e2xgrader_teacher/service/static/teacher-ui/` with fixed file names.
+- `export:openapi` runs `scripts/export_openapi.py` with the repo's Python
+  environment; `check:api-types` fails CI when `openapi.json` or
+  `schema.d.ts` is out of date.
+- `packages/teacher`'s `build` and `build:prod` also build `teacher-ui`, so
+  `hatch-jupyter-builder` produces both bundles in one `pip install`.
+- The root ESLint only lints `packages/*/src`. `teacher-ui` has its own
+  `eslint.config.js`, as in the guide.
+- New Python dependencies of `e2xgrader_teacher`: `fastapi`, `uvicorn`,
+  `jupyter-server-proxy` (and `pydantic`, through FastAPI).
+
+## 7. Feature inventory
+
+| Area | Old source | Plan |
+|---|---|---|
+| Manage assignments | nbgrader formgrader | M4, M5 |
+| Manage students | nbgrader formgrader | M6 |
+| Gradebook (assignment, notebook, task views) | e2xgrader formgrader | M7 |
+| CSV grade export | e2xgrader API | M7 |
+| Grading view, annotations, navigation | e2xgrader formgrader | M8 |
+| Feedback with hidden cells | e2xgrader API | M5 |
+| Task pools and tasks | e2xauthoring | M9 |
+| Git for pools (status, diff, commit, author) | e2xauthoring | decide in M9 |
+| Templates | e2xauthoring | M10 |
+| Worksheet wizard | e2xauthoring | M11; decide scope then |
+| Presets (task/template menubars) | e2xgrader nbextension + e2xauthoring | decide when porting the notebook menus |
+| Help / shared materials, assignment list, validation | e2xgrader | already in `core` |
+
+## 8. Milestones
+
+Each milestone is one PR made of small commits. A milestone starts only when the
+previous one is merged.
+
+| # | Milestone | Done when |
+|---|---|---|
+| M0 | This document and `frontend.md` committed | Merged |
+| M1 | Mode wiring: proxy entry point with an empty FastAPI app, nbgrader UI switched off, student-mode overlap checked | A fresh install of `teacher` shows no nbgrader UI, and the empty app answers under `…/e2xgrader-teacher/` |
+| M2 | App scaffold: `teacher-ui` per the `frontend.md` checklist, shell, static files, build integration, CI, JupyterLab commands | The empty app opens in a JupyterLab tab and in a browser tab, also under a JupyterHub `base_url` |
+| M3 | API foundation: errors and handlers (incl. 422), XSRF and CSP, contract + loader + `NbgraderBackend` skeleton, OpenAPI export and generated types, `context` with `actions`, session-expiry handling in `client.ts` | `check:api-types` passes in CI; the app shows the `context` data |
+| M4 | Assignments: list, create, edit, delete | Usable end to end |
+| M5 | Background jobs; assignment workflow: generate, release, collect, autograde, feedback | Usable end to end, including runs longer than 5 minutes |
+| M6 | Students | Usable end to end |
+| M7 | Gradebook views and CSV export | Usable end to end |
+| M8 | Grading view (D6, §5) | A submission can be graded and annotated |
+| M9 | Task pools and tasks (decide on git) | Usable end to end |
+| M10 | Templates | Usable end to end |
+| M11 | Worksheets | Usable end to end |
+| M12 | Clean-up: remove what moved from `core`, user docs | Merged |
+
+## 9. Open questions
+
+- **Q2** Rendering layout in the grading view (§5).
+- **Q3** Git, presets and worksheet scope (§7).
+- **Q4** Whether the e2x API endpoints in `core` (`E2xGraderApiApp`) are still
+  needed by student mode once teacher has its own API (M12).
+
+(Q1, long-running operations, is settled by D15.)
+
+## 10. Spike: FastAPI behind jupyter-server-proxy
+
+The throwaway prototype is on the branch `spike/fastapi-proxy`
+(`spikes/fastapi-proxy/README.md`). It used the layout in §3.1 with one
+`assignments` resource on top of nbgrader. Results:
+
+| Question | Result |
+|---|---|
+| Does Jupyter's login protect the app? | Yes. Unauthenticated requests get a 302 to the login page. No user identity is forwarded; the user is the server owner. |
+| JupyterHub-style `base_url`? | Yes, with `absolute_url: True` and `root_path` (§3.2). |
+| Unix socket? | Yes; no TCP listener. |
+| Who checks XSRF? | The app (§4.1). |
+| Browser tab / JupyterLab tab? | Browser tab works. JupyterLab tab not tested; same `IFrame` approach as nbgrader (M2). |
+| nbgrader in a second process? | No problems; config found via the working directory. |
+| OpenAPI export without server or course? | Yes. |
+| Read-only course directory? | Reads work, `actions` turn to `false`, writes get a 403 problem response. |
+| Start-up cost? | About 1.3 s for the first request, about 10 ms afterwards. |
+
+Gaps the spike found, all scheduled for M3: problem+json for 422, the
+`frame-ancestors` CSP, errors in the OpenAPI document, exempting
+token-authenticated requests from the XSRF check, and session-expiry handling
+in the frontend.
