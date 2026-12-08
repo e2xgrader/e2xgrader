@@ -1,5 +1,4 @@
 import json
-from typing import Tuple, Type
 
 import nbgrader.utils as nbgrader_utils
 from e2xgrader_core.cells.e2xgrader import set_e2xgrader_metadata_value
@@ -18,7 +17,7 @@ class ChoiceCellPreprocessor:
         cell: NotebookNode,
         resources: ResourcesDict,
         cell_index: int,
-    ) -> Tuple[NotebookNode, ResourcesDict]:
+    ) -> tuple[NotebookNode, ResourcesDict]:
         """
         Preprocess a cell to clear solutions.
 
@@ -42,7 +41,7 @@ class ChoiceCellPreprocessor:
         cell: NotebookNode,
         resources: ResourcesDict,
         cell_index: int,
-    ) -> Tuple[NotebookNode, ResourcesDict]:
+    ) -> tuple[NotebookNode, ResourcesDict]:
         """
         Preprocess a cell to overwrite cells.
 
@@ -67,10 +66,8 @@ class ChoiceCellPreprocessor:
             )
         except MissingEntry:
             preprocessor.log.warning(
-                (
-                    f"Could not find source cell for grade_id {grade_id} "
-                    f"in notebook {preprocessor.notebook_id}"
-                )
+                f"Could not find source cell for grade_id {grade_id} "
+                f"in notebook {preprocessor.notebook_id}"
             )
             del cell.metadata["nbgrader"]["grade_id"]
             return cell, resources
@@ -89,7 +86,7 @@ class ChoiceCellPreprocessor:
         cell: NotebookNode,
         resources: ResourcesDict,
         cell_index: int,
-    ) -> Tuple[NotebookNode, ResourcesDict]:
+    ) -> tuple[NotebookNode, ResourcesDict]:
         """
         Preprocess a cell to save cells.
 
@@ -145,8 +142,8 @@ class ChoiceCellPreprocessor:
         return cell, resources
 
 
-singlechoice_preprocessor: Tuple[str, Type] = ("singlechoice", ChoiceCellPreprocessor)
-multiplechoice_preprocessor: Tuple[str, Type] = (
+singlechoice_preprocessor: tuple[str, type] = ("singlechoice", ChoiceCellPreprocessor)
+multiplechoice_preprocessor: tuple[str, type] = (
     "multiplechoice",
     ChoiceCellPreprocessor,
 )

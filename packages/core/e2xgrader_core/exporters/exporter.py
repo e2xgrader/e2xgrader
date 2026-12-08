@@ -49,8 +49,7 @@ class E2xGraderExporter(HTMLExporter):
         return source
 
     def default_filters(self):
-        for pair in super().default_filters():
-            yield pair
+        yield from super().default_filters()
         yield ("to_e2xgrader_cell", self.to_e2xgrader_cell)
 
     def discover_annotations(self, resources):
@@ -79,4 +78,4 @@ class E2xGraderExporter(HTMLExporter):
             Highlight2HTMLwithLineNumbers(pygments_lexer=lexer, parent=self),
         )
         self.register_filter("highlight_code_with_linenumbers", highlight_code)
-        return super(E2xGraderExporter, self).from_notebook_node(nb, resources, **kw)
+        return super().from_notebook_node(nb, resources, **kw)

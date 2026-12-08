@@ -1,5 +1,3 @@
-from ..base import BaseApp
-
 import contextlib
 import json
 import os
@@ -17,6 +15,9 @@ from nbgrader.server_extensions.assignment_list.handlers import (
 )
 from nbgrader.utils import get_username
 from tornado import web
+
+from ..base import BaseApp
+
 
 @contextlib.contextmanager
 def chdir(dirname):
@@ -110,7 +111,7 @@ class AssignmentListApp(BaseApp):
         self.add_handlers(
             [
                 (r"/assignments", AssignmentListHandler),
-                (r"/assignments/%s" % _assignment_action_regex, AssignmentActionHandler),
+                (rf"/assignments/{_assignment_action_regex}", AssignmentActionHandler),
                 (r"/courses", CourseListHandler),
                 (r"/nbgrader_version", NbGraderVersionHandler),
                 (r"/nbgrader_username", UsernameHandler),

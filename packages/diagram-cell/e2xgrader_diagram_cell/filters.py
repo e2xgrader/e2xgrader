@@ -1,11 +1,12 @@
-from typing import Any, Callable, Dict, Tuple
+from collections.abc import Callable
+from typing import Any
 
 from bs4 import BeautifulSoup
 
 from .utils import is_diagram
 
 
-def to_diagram_cell(context: Dict[str, Any], source: str) -> str:
+def to_diagram_cell(context: dict[str, Any], source: str) -> str:
     """Convert a cell to a diagram cell.
 
     Args:
@@ -25,7 +26,7 @@ def to_diagram_cell(context: Dict[str, Any], source: str) -> str:
     return soup.prettify().replace("\n", "")
 
 
-diagram_filter: Tuple[str, Callable[[Any, str], str]] = (
+diagram_filter: tuple[str, Callable[[Any, str], str]] = (
     "diagram",
     to_diagram_cell,
 )

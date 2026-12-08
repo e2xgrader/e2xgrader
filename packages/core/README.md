@@ -63,6 +63,7 @@ This allows you to register custom filters for specific cell types, which will b
    ```python
    def my_entry_point():
        from .myfilters import my_custom_filter
+
        return "mycelltype", my_custom_filter
    ```
 
@@ -77,6 +78,7 @@ Suppose you want to uppercase all sources of cells with type `uppercase`:
 ```python
 def uppercase_filter(context, source):
     return source.upper()
+
 
 def my_entry_point():
     return "uppercase", uppercase_filter
@@ -113,7 +115,7 @@ This allows you to register custom preprocessors for specific cell types, which 
    class MyCellPreprocessor:
        def clear_output(self, self_preprocessor, cell, resources, cell_index):
            # Custom logic here
-           cell['outputs'] = []
+           cell["outputs"] = []
            return cell, resources
    ```
 
@@ -128,6 +130,7 @@ This allows you to register custom preprocessors for specific cell types, which 
        def clear_output(self, self_preprocessor, cell, resources, cell_index):
            # Custom logic
            return cell, resources
+
 
    my_entry_point = ("mycelltype", MyCellPreprocessor)
    ```
@@ -151,8 +154,9 @@ Suppose you want to clear outputs only for cells of type `special`:
 ```python
 class SpecialCellPreprocessor:
     def clear_output(self, self_preprocessor, cell, resources, cell_index):
-        cell['outputs'] = []
+        cell["outputs"] = []
         return cell, resources
+
 
 special_entry_point = ("special", SpecialCellPreprocessor())
 ```
