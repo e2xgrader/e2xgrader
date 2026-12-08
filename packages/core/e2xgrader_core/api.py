@@ -378,7 +378,8 @@ class E2XGraderAPI(NbGraderAPI):
         annotation_path = os.path.join(autograded_path, "annotations")
         os.makedirs(annotation_path, exist_ok=True)
         with open(os.path.join(annotation_path, f"{name}.png"), "wb") as f:
-            f.write(base64.b64decode(annotation[22:]))
+            # Strip the data URL prefix (e.g. "data:image/png;base64,") if present
+            f.write(base64.b64decode(annotation.split(",", 1)[-1]))
         return dict(
             id=submission_id,
             name=name,
