@@ -41,7 +41,7 @@ class E2xAssignmentList(AssignmentList):
                     coursedir=coursedir, authenticator=authenticator, config=config
                 )
 
-                retval = submit.start()
+                retval: tuple[str, ...] | None = submit.start()
                 hashcode = "Exchange not set up for hashcode"
                 timestamp = "Exchange not set up for timestamp"
                 if retval and len(retval) == 2:
@@ -67,6 +67,8 @@ class AssignmentActionHandler(BaseAssignmentHandler):
     @web.authenticated
     def post(self, action):
         input_data = self.get_json_body()
+        if input_data is None:
+            raise web.HTTPError(400, "Missing JSON body")
         assignment_id = input_data.get("assignment_id")
         course_id = input_data.get("course_id")
         if action == "fetch":
