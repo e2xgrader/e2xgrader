@@ -224,6 +224,7 @@ class E2XGraderAPI(NbGraderAPI):
                 else:
                     assignment["average_code_score"] = None
                     assignment["average_written_score"] = None
+                    assignment["average_task_score"] = None
                     assignment["average_score"] = None
 
         except MissingEntry:
