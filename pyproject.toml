@@ -17,7 +17,7 @@ license = { file = "LICENSE" }
 authors = [
     { name = "Tim Metzler", email = "tim.metzler@h-brs.de" },
 ]
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 classifiers = [
     "Framework :: Jupyter",
     "Framework :: Jupyter :: JupyterLab",
@@ -76,7 +76,7 @@ conflicts = [
 
 # --- Ruff (one config for the whole repository) ------------------------------
 # Packages have no [tool.ruff] of their own: ruff searches upward and finds this one.
-# Target Python version comes from requires-python above (>=3.10).
+# Target Python version comes from requires-python above (>=3.11).
 
 [tool.ruff]
 line-length = 100
