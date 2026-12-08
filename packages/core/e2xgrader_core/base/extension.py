@@ -1,16 +1,15 @@
-from importlib import import_module
-
 from jinja2 import Environment, FileSystemLoader
 from jupyter_server.serverapp import ServerApp
-from traitlets import Any, List, TraitError, validate
+from traitlets import List, Type
 from traitlets.config import Application
 
 from ..utils import get_nbgrader_config
+from .app import BaseApp
 
 
 class BaseExtension(Application):
     apps = List(
-        trait=Any(),
+        trait=Type(klass=BaseApp),
         default_value=[],
     ).tag(config=True)
 
@@ -22,18 +21,6 @@ class BaseExtension(Application):
         self.log.info(self.apps)
         self.initialize_jinja_environment()
         self.initialize_apps()
-
-    @validate("apps")
-    def validate_apps(self, proposal):
-        apps = []
-        for app in proposal["value"]:
-            if isinstance(app, str):
-                module, klass = app.rsplit(".", 1)
-                app = getattr(import_module(module), klass)
-            if not callable(app):
-                raise TraitError("apps must be callable")
-            apps.append(app)
-        return apps
 
     def initialize_apps(self):
         for app in self.apps:

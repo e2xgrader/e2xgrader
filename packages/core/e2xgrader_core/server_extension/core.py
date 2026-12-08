@@ -1,14 +1,13 @@
-from traitlets import Any, List
+from traitlets import default
 
 from ..apps import AssignmentListApp, CourseInfoApp, E2xGraderApiApp, SharedMaterialsApp
 from ..base import BaseExtension
 
 
 class CoreExtension(BaseExtension):
-    apps = List(
-        trait=Any(),
-        default_value=[E2xGraderApiApp, CourseInfoApp, SharedMaterialsApp, AssignmentListApp],
-    ).tag(config=True)
+    @default("apps")
+    def _default_apps(self):
+        return [E2xGraderApiApp, CourseInfoApp, SharedMaterialsApp, AssignmentListApp]
 
 
 def load_jupyter_server_extension(server_app):
