@@ -16,7 +16,7 @@ class BaseApp(Application):
     def webapp(self):
         return self.parent.web_app
 
-    def add_handlers(self, handlers: list[tuple[str, IPythonHandler]]):
+    def add_handlers(self, handlers: list[tuple[str, type[IPythonHandler]]]):
         """
         Add handlers to the tornado server
 
