@@ -353,7 +353,8 @@ class E2XGraderAPI(NbGraderAPI):
             annotation (str): base64 encoded image
 
         Returns:
-            Union[Dict[str, str], None]: A dictionary containing the cell information or None
+            Union[Dict[str, str], None]: A dictionary containing the cell information,
+                or None if the submission or solution cell does not exist
         """
         try:
             with self.gradebook as gb:
@@ -361,7 +362,12 @@ class E2XGraderAPI(NbGraderAPI):
                 student_id = notebook.student.id
                 assignment_id = notebook.assignment.name
                 notebook_id = notebook.notebook.name
+                cell_names = {cell.name for cell in notebook.notebook.solution_cells}
         except MissingEntry:
+            return
+
+        # name becomes part of a file path, so only accept real solution cells
+        if name not in cell_names:
             return
 
         autograded_path = self.course_directory.format_path(
