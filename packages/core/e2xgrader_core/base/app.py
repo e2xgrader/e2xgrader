@@ -1,10 +1,14 @@
 import abc
+from collections.abc import Sequence
 from typing import Any
 
-from jupyter_server.base.handlers import JupyterHandler as IPythonHandler
 from jupyter_server.serverapp import ServerApp
 from jupyter_server.utils import url_path_join as ujoin
+from tornado.web import RequestHandler
 from traitlets.config import Application
+
+# A tornado URL rule: (pattern, handler) or (pattern, handler, init kwargs)
+HandlerSpec = tuple[str, type[RequestHandler]] | tuple[str, type[RequestHandler], dict[str, Any]]
 
 
 class BaseApp(Application):
@@ -18,7 +22,7 @@ class BaseApp(Application):
     def webapp(self):
         return self.server_app.web_app
 
-    def add_handlers(self, handlers: list[tuple[str, type[IPythonHandler]]]):
+    def add_handlers(self, handlers: Sequence[HandlerSpec]):
         """
         Add handlers to the tornado server
 
