@@ -7,6 +7,9 @@ updates:
       - "/.github/actions/*" # local composite actions
     schedule:
       interval: weekly
+    # Replaces Dependabot's default labels (dependencies + github_actions).
+    # The labeler does not run on Dependabot PRs (read-only token), so add area/ci here.
+    labels: [dependencies, area/ci]
     # One PR for all action updates instead of one per action.
     groups:
       github-actions:
