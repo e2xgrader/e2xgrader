@@ -2,19 +2,21 @@ import abc
 from typing import Any
 
 from jupyter_server.base.handlers import JupyterHandler as IPythonHandler
+from jupyter_server.serverapp import ServerApp
 from jupyter_server.utils import url_path_join as ujoin
 from traitlets.config import Application
 
 
 class BaseApp(Application):
-    def __init__(self, **kwargs):
-        super().__init__(**kwargs)
-        self.log = self.parent.log
-        self.update_tornado_settings(dict(root_dir=self.parent.root_dir))
+    def __init__(self, parent: ServerApp, **kwargs):
+        super().__init__(parent=parent, **kwargs)
+        self.server_app = parent
+        self.log = parent.log
+        self.update_tornado_settings(dict(root_dir=parent.root_dir))
 
     @property
     def webapp(self):
-        return self.parent.web_app
+        return self.server_app.web_app
 
     def add_handlers(self, handlers: list[tuple[str, type[IPythonHandler]]]):
         """
