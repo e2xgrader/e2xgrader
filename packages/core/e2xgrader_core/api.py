@@ -79,7 +79,8 @@ class E2XGraderAPI(NbGraderAPI):
 
             solution_cells = []
             for cell in notebook.solution_cells:
-                if cell.name in grades:
+                exact_match = cell.name in grades
+                if exact_match:
                     grade = grades[cell.name]
                     del grades[cell.name]
                 else:
@@ -96,7 +97,7 @@ class E2XGraderAPI(NbGraderAPI):
                         needs_manual_grade=int(
                             any([grade.needs_manual_grade for grade in grade.grades])
                         ),
-                        autograded=int(grade.name != cell.name),
+                        autograded=int(not exact_match),
                     )
                 )
 
@@ -195,7 +196,7 @@ class E2XGraderAPI(NbGraderAPI):
             with self.gradebook as gb:
                 db_assignment = gb.find_assignment(assignment_id)
                 assignment = db_assignment.to_dict()
-                if db_assignment.duedate:
+                if db_assignment.duedate is not None:
                     ts = as_timezone(db_assignment.duedate, self.timezone)
                     assignment["display_duedate"] = ts.strftime(self.timestamp_format)
                     assignment["duedate_notimezone"] = ts.replace(tzinfo=None).isoformat()
