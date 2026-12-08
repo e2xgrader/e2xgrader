@@ -178,7 +178,7 @@ class E2XGraderAPI(NbGraderAPI):
             A dictionary containing information about the assignment
         """
         # get the set of released assignments if not given
-        if not released:
+        if released is None:
             released = self.get_released_assignments()
 
         # check whether there is a source version of the assignment
