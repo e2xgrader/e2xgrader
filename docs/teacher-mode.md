@@ -28,6 +28,20 @@ One teacher experience in JupyterLab:
   from the new app.
 - No compatibility with classic Notebook or nbclassic.
 
+### How we design each feature
+
+Every milestone starts with a short design note, reviewed before any code is
+written, in this order:
+
+1. **Workflow:** what the user wants to do, step by step, and what the UI
+   looks like.
+2. **API:** the endpoints and models that workflow needs. They are shaped by
+   the workflow, not by nbgrader or by how data happens to be stored.
+3. **Implementation:** how the backend provides that API. Storage decisions
+   are made here, and only when a feature needs them.
+
+The API is the stable part. Backends and storage can change behind it (D13).
+
 ## 2. Decisions
 
 | # | Decision | Reason |
@@ -47,6 +61,9 @@ One teacher experience in JupyterLab:
 | D13 | The service talks to a **backend contract** (Python `Protocol`s and our own domain models), never to nbgrader directly. `NbgraderBackend` is the first implementation; backends are loaded through the entry point group `e2xgrader_teacher.backends`. | nbgrader can later be replaced by our own implementation (in-process). Replacing the whole server side stays possible too, because the HTTP side is defined by the OpenAPI document. |
 | D14 | `packages/teacher` has **no Tornado server extension** of its own. It ships the proxy entry point, the FastAPI app and a config file that switches nbgrader off. | The API lives in the FastAPI process; nothing is left for a Tornado extension to do. |
 | D15 | Long-running operations (generate, release, collect, autograde, feedback) run as **background jobs** that the app polls. | jupyter-server-proxy cuts off requests after 300 s (spike finding), and autograding a course can take longer. |
+| D16 | The grading data API is **generic**: submissions and tasks are exposed as cells (type, metadata, rendered HTML, grade, comment), and the core queries include "one task across all submissions". | New grading views (by us or by others) should need no backend changes. People are creative with views. |
+| D17 | Views can be added as **plugins** from other packages: an entry point `e2xgrader_teacher.plugins` (optional FastAPI router + a JS module exporting `mount(element, context)`), plus a **plugin kit**: template, published API types, `AGENTS.md` rules, plugin storage, isolation of failing plugins. | Plugins are written by contributors and by people working with LLM agents. The kit makes the maintainable way the easy way: types catch API drift, the template and rules keep generated code in shape, and good plugins can move upstream unchanged. |
+| D18 | **Rubrics** are the first plugin, built on the D17 contract. | Proves the plugin contract and serves as the worked example for plugin authors. |
 
 ## 3. Architecture
 
@@ -206,6 +223,22 @@ The proxy's own launcher entry is switched off in favour of these commands.
   iframe per notebook with the controls in a side panel and `postMessage`
   between them.
 
+### 5.1 Rubrics (D18): agreed requirements
+
+The workflow and API are designed in the M8b design note. Already decided:
+
+- A rubric belongs to a task and is a list of criteria. Each criterion is
+  **binary** (fulfilled / not fulfilled) or **ternary** (fulfilled / partly /
+  not fulfilled) and is worth **points or a percentage of the task's points**.
+- Rubrics can be defined **while authoring** (as a starting point) and
+  **adapted while grading**. Experience says they change once real answers
+  come in. A change applies to **all submissions** of that task.
+- The resulting score is the task's manual score, so totals, the gradebook and
+  exports keep working.
+- Students see the rubric results in their **feedback**.
+- Storage is decided when the rubrics backend is built (it may be an e2x-owned
+  store next to the gradebook; nbgrader's gradebook has no place for it).
+
 ## 6. Build and CI
 
 - `teacher-ui` scripts follow `frontend.md` §3, run with `jlpm`. Vite writes to
@@ -229,6 +262,8 @@ The proxy's own launcher entry is switched off in favour of these commands.
 | Gradebook (assignment, notebook, task views) | e2xgrader formgrader | M7 |
 | CSV grade export | e2xgrader API | M7 |
 | Grading view, annotations, navigation | e2xgrader formgrader | M8 |
+| Plugin contract and kit | new | M8a |
+| Rubrics | new | M8b |
 | Feedback with hidden cells | e2xgrader API | M5 |
 | Task pools and tasks | e2xauthoring | M9 |
 | Git for pools (status, diff, commit, author) | e2xauthoring | decide in M9 |
@@ -253,6 +288,8 @@ previous one is merged.
 | M6 | Students | Usable end to end |
 | M7 | Gradebook views and CSV export | Usable end to end |
 | M8 | Grading view (D6, §5) | A submission can be graded and annotated |
+| M8a | Plugin contract and kit (D17): entry point, `mount()` contract, plugin storage, template with `AGENTS.md`, published API types | An example plugin created from the template runs in the app |
+| M8b | Rubrics as the first plugin (D18, §5.1) | Rubrics can be defined, adapted while grading, and appear in feedback |
 | M9 | Task pools and tasks (decide on git) | Usable end to end |
 | M10 | Templates | Usable end to end |
 | M11 | Worksheets | Usable end to end |
