@@ -5,11 +5,18 @@ import statistics
 from nbgrader.api import MissingEntry
 from nbgrader.apps.api import NbGraderAPI
 from nbgrader.converters import GenerateFeedback
+from nbgrader.coursedir import CourseDirectory
 from nbgrader.utils import as_timezone, capture_log, temp_attrs, to_numeric_tz
 from traitlets.config import Config
 
 
 class E2XGraderAPI(NbGraderAPI):
+    @property
+    def course_directory(self) -> CourseDirectory:
+        """Get the CourseDirectory instance for the current course."""
+        assert isinstance(self.coursedir, CourseDirectory)
+        return self.coursedir
+
     def generate_feedback(self, assignment_id, student_id=None, force=True, hide_cells=False):
         """Run ``nbgrader generate_feedback`` for a particular assignment and student.
         Arguments
@@ -37,13 +44,13 @@ class E2XGraderAPI(NbGraderAPI):
         c.FilterTests.hide_cells = hide_cells
         if student_id is not None:
             with temp_attrs(self.coursedir, assignment_id=assignment_id, student_id=student_id):
-                app = GenerateFeedback(coursedir=self.coursedir, parent=self)
+                app = GenerateFeedback(coursedir=self.course_directory, parent=self)
                 app.update_config(c)
                 app.force = force
                 return capture_log(app)
         else:
             with temp_attrs(self.coursedir, assignment_id=assignment_id):
-                app = GenerateFeedback(coursedir=self.coursedir, parent=self)
+                app = GenerateFeedback(coursedir=self.course_directory, parent=self)
                 app.update_config(c)
                 app.force = force
                 return capture_log(app)
@@ -174,8 +181,8 @@ class E2XGraderAPI(NbGraderAPI):
 
         # check whether there is a source version of the assignment
         sourcedir = os.path.abspath(
-            self.coursedir.format_path(
-                self.coursedir.source_directory,
+            self.course_directory.format_path(
+                self.course_directory.source_directory,
                 student_id=".",
                 assignment_id=assignment_id,
             )
@@ -247,18 +254,18 @@ class E2XGraderAPI(NbGraderAPI):
                 assignment["status"] = "draft"
 
         # get source directory
-        assignment["source_path"] = os.path.relpath(sourcedir, self.coursedir.root)
+        assignment["source_path"] = os.path.relpath(sourcedir, self.course_directory.root)
 
         # get release directory
         releasedir = os.path.abspath(
-            self.coursedir.format_path(
-                self.coursedir.release_directory,
+            self.course_directory.format_path(
+                self.course_directory.release_directory,
                 student_id=".",
                 assignment_id=assignment_id,
             )
         )
         if os.path.exists(releasedir):
-            assignment["release_path"] = os.path.relpath(releasedir, self.coursedir.root)
+            assignment["release_path"] = os.path.relpath(releasedir, self.course_directory.root)
         else:
             assignment["release_path"] = None
 
@@ -312,8 +319,8 @@ class E2XGraderAPI(NbGraderAPI):
         except MissingEntry:
             return
 
-        autograded_path = self.coursedir.format_path(
-            nbgrader_step=self.coursedir.autograded_directory,
+        autograded_path = self.course_directory.format_path(
+            nbgrader_step=self.course_directory.autograded_directory,
             student_id=notebook.student.id,
             assignment_id=notebook.assignment.name,
         )
@@ -347,8 +354,8 @@ class E2XGraderAPI(NbGraderAPI):
         except MissingEntry:
             return
 
-        autograded_path = self.coursedir.format_path(
-            nbgrader_step=self.coursedir.autograded_directory,
+        autograded_path = self.course_directory.format_path(
+            nbgrader_step=self.course_directory.autograded_directory,
             student_id=notebook.student.id,
             assignment_id=notebook.assignment.name,
         )
