@@ -6,3 +6,5 @@ node_modules
 packages/*/e2xgrader_*
 # Playwright test projects keep their own formatting
 **/ui-tests/package.json
+# Design documents and guides are hand-formatted prose (tables, snippets)
+docs/
