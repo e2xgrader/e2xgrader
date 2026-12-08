@@ -73,3 +73,14 @@ dev = ["e2xgrader_core[test]", "ruff"]
 conflicts = [
     [{ extra = "student" }, { extra = "teacher" }],
 ]
+
+# --- Ruff (one config for the whole repository) ------------------------------
+# Packages have no [tool.ruff] of their own: ruff searches upward and finds this one.
+# Target Python version comes from requires-python above (>=3.10).
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+# F: pyflakes, E: pycodestyle errors, I: import sorting, UP: pyupgrade (modern syntax)
+select = ["F", "E", "I", "UP"]
