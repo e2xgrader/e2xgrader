@@ -316,17 +316,20 @@ class E2XGraderAPI(NbGraderAPI):
                                                and annotation as a base64 encoded string
         """
         try:
-            notebook = self.gradebook.find_submission_notebook_by_id(submission_id)
+            with self.gradebook as gb:
+                notebook = gb.find_submission_notebook_by_id(submission_id)
+                student_id = notebook.student.id
+                assignment_id = notebook.assignment.name
+                solution_cells = [cell.to_dict() for cell in notebook.notebook.solution_cells]
         except MissingEntry:
             return
 
         autograded_path = self.course_directory.format_path(
             nbgrader_step=self.course_directory.autograded_directory,
-            student_id=notebook.student.id,
-            assignment_id=notebook.assignment.name,
+            student_id=student_id,
+            assignment_id=assignment_id,
         )
         annotation_path = os.path.join(autograded_path, "annotations")
-        solution_cells = [cell.to_dict() for cell in notebook.notebook.solution_cells]
         for solution_cell in solution_cells:
             solution_cell["submission_id"] = submission_id
             # Try loading the annotation for that cell
@@ -351,14 +354,18 @@ class E2XGraderAPI(NbGraderAPI):
             Union[Dict[str, str], None]: A dictionary containing the cell information or None
         """
         try:
-            notebook = self.gradebook.find_submission_notebook_by_id(submission_id)
+            with self.gradebook as gb:
+                notebook = gb.find_submission_notebook_by_id(submission_id)
+                student_id = notebook.student.id
+                assignment_id = notebook.assignment.name
+                notebook_id = notebook.notebook.name
         except MissingEntry:
             return
 
         autograded_path = self.course_directory.format_path(
             nbgrader_step=self.course_directory.autograded_directory,
-            student_id=notebook.student.id,
-            assignment_id=notebook.assignment.name,
+            student_id=student_id,
+            assignment_id=assignment_id,
         )
         annotation_path = os.path.join(autograded_path, "annotations")
         os.makedirs(annotation_path, exist_ok=True)
@@ -368,6 +375,6 @@ class E2XGraderAPI(NbGraderAPI):
             id=submission_id,
             name=name,
             annotation=annotation,
-            notebook=notebook.notebook.name,
-            assignment=notebook.assignment.name,
+            notebook=notebook_id,
+            assignment=assignment_id,
         )
