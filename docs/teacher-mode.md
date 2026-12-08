@@ -5,7 +5,7 @@ e2xauthoring into this monorepo. It records the decisions that have been made,
 the target architecture and the order in which we build it. Update it when a
 decision changes. Do not let the code drift away from it silently.
 
-Frontend conventions are in [`../frontend.md`](../frontend.md). This document
+Frontend conventions are in [`frontend.md`](frontend.md). This document
 only says where they apply and where we deviate from them. The backend follows
 the structure of e2x-course-hub's `course_service`.
 
