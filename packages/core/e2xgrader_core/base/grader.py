@@ -7,7 +7,9 @@ from traitlets.config import LoggingConfigurable
 
 class BaseGrader(LoggingConfigurable):
     @abstractmethod
-    def determine_grade(self, cell: NotebookNode, log: Logger = None) -> tuple[float | None, float]:
+    def determine_grade(
+        self, cell: NotebookNode, log: Logger | None = None
+    ) -> tuple[float | None, float]:
         """
         Abstract method to determine the grade for a cell.
         Subclasses must implement this method.
@@ -15,7 +17,7 @@ class BaseGrader(LoggingConfigurable):
         pass
 
     def default_determine_grade(
-        self, cell: NotebookNode, log: Logger = None
+        self, cell: NotebookNode, log: Logger | None = None
     ) -> tuple[float | None, float]:
         """
         Default implementation for determining the grade.
