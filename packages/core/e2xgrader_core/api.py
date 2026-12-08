@@ -92,10 +92,11 @@ class E2XGraderAPI(NbGraderAPI):
                     self.log.warning("No grade cell found for solution cell %s", cell.name)
                     continue
                 grade = grades.pop(key)
+                scores = [g.score for g in grade.grades]
                 solution_cells.append(
                     dict(
                         name=cell.name,
-                        avg_score=statistics.mean([grade.score for grade in grade.grades]),
+                        avg_score=statistics.mean(scores) if scores else 0.0,
                         max_score=grade.max_score,
                         needs_manual_grade=int(
                             any([grade.needs_manual_grade for grade in grade.grades])
