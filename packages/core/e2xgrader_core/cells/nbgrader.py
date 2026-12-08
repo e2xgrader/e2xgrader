@@ -51,7 +51,7 @@ def get_valid_name(name):
     invalid = ""
     # Make sure at least one character is present
     if not any(char in chars for char in name):
-        name = "Task_{}".format(name)
+        name = f"Task_{name}"
     # Identify and replace invalid chars
     for char in name:
         if char not in chars + others:

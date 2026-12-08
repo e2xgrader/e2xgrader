@@ -1,0 +1,24 @@
+name: Set up development environment
+description: >
+  Node.js, uv, the locked Python tools (JupyterLab for jlpm, ruff) on PATH and the
+  JS dependencies. Our own packages are not installed or built. Run actions/checkout first.
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version: 24
+    - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+
+    # Only third-party packages: --no-install-workspace skips our own.
+    # --locked fails if uv.lock does not match pyproject.toml.
+    - name: Install Python tools
+      shell: bash
+      run: |
+        uv sync --locked --no-install-workspace --group dev
+        echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
+    # --immutable fails if yarn.lock does not match the package.json files.
+    - name: Install JS dependencies
+      shell: bash
+      run: jlpm install --immutable

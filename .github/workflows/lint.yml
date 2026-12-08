@@ -1,0 +1,33 @@
+name: Lint
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+# A new push to the same branch or PR cancels the run that is still going.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Linting needs no build of our packages.
+      - uses: ./.github/actions/setup
+
+      - name: Lint JS/CSS (stylelint, prettier, eslint)
+        run: jlpm lint:check
+      - name: Check dependency versions (syncpack)
+        run: jlpm deps:check
+      - name: Lint Python (ruff)
+        run: ruff check
+      - name: Check Python formatting (ruff)
+        run: ruff format --check

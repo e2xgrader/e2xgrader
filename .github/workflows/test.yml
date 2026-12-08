@@ -1,0 +1,52 @@
+name: Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+# A new push to the same branch or PR cancels the run that is still going.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  js:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+
+      # The packages import each other's build output (lib/), so build before testing.
+      - name: Build
+        run: jlpm build
+      - name: Test (jest)
+        run: jlpm test
+
+  python:
+    runs-on: ubuntu-latest
+    strategy:
+      # Run every version to the end, to see exactly which ones fail.
+      fail-fast: false
+      matrix:
+        # Keep in sync with requires-python and the classifiers in packages/*/pyproject.toml.
+        python-version: ["3.11", "3.12", "3.13", "3.14", "3.15"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      # Only core has Python tests (see CONTRIBUTING.md). SKIP_JUPYTER_BUILDER:
+      # the Python tests do not need the labextension, so no Node.js build.
+      - name: Install core with test tools
+        run: SKIP_JUPYTER_BUILDER=1 uv sync --locked --package e2xgrader_core --group dev
+      - name: Test (pytest)
+        run: uv run --no-sync pytest packages/core

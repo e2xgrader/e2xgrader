@@ -373,17 +373,17 @@ safeguards of `jlpm dev` ([5.5](#55-behind-the-scenes)). Running
 
 ### 6.3 Python development tools
 
-Tools that only developers need (like `pytest`) are listed in the root
-`pyproject.toml` as a _dependency group_:
+Tools that only developers need (like `pytest` and `ruff`) are listed in the
+root `pyproject.toml` as a _dependency group_:
 
 ```toml
 [dependency-groups]
-dev = ["e2xgrader_core[test]"]
+dev = ["e2xgrader_core[test]", "ruff"]
 ```
 
 This means: "for development, also install core together with its `test`
-extra". The `test` extra in `packages/core/pyproject.toml` lists the actual
-tools. `jlpm dev` installs this group in every setup (`--group dev`).
+extra, and ruff". The `test` extra in `packages/core/pyproject.toml` lists the
+actual test tools. `jlpm dev` and CI install this group (`--group dev`).
 Dependency groups are never published, so users of `pip install e2xgrader`
 do not get them.
 
@@ -392,7 +392,7 @@ Only core is listed because only core has Python tests. Change the group when:
 - **another package gets Python tests:** give it a `test` extra and add it,
   e.g. `dev = ["e2xgrader_core[test]", "e2xgrader_teacher[test]"]`;
 - **every developer needs another Python tool:** add it directly, e.g.
-  `dev = ["e2xgrader_core[test]", "ruff"]`.
+  `dev = ["e2xgrader_core[test]", "ruff", "mypy"]`.
 
 Then run `jlpm dev <package>` and commit `uv.lock` together with
 `pyproject.toml`.

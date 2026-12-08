@@ -17,7 +17,7 @@ license = { file = "LICENSE" }
 authors = [
     { name = "Tim Metzler", email = "tim.metzler@h-brs.de" },
 ]
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 classifiers = [
     "Framework :: Jupyter",
     "Framework :: Jupyter :: JupyterLab",
@@ -61,15 +61,26 @@ e2xgrader_student = { workspace = true }
 e2xgrader_teacher = { workspace = true }
 
 # Development tools. `jlpm dev <package>` installs this group (uv sync --group dev),
-# so every development setup has the Python test tools.
+# so every development setup has the Python test and lint tools (CI uses it too).
 # Never published to PyPI. `e2xgrader_core[test]` = the tools in core's `test`
 # extra. When another package gets Python tests with a `test` extra, add it
 # here too (e.g. "e2xgrader_teacher[test]"). See CONTRIBUTING.md.
 [dependency-groups]
-dev = ["e2xgrader_core[test]"]
+dev = ["e2xgrader_core[test]", "ruff"]
 
 [tool.uv]
 # `uv sync --extra student --extra teacher` (or --all-extras) fails with a clear error.
 conflicts = [
     [{ extra = "student" }, { extra = "teacher" }],
 ]
+
+# --- Ruff (one config for the whole repository) ------------------------------
+# Packages have no [tool.ruff] of their own: ruff searches upward and finds this one.
+# Target Python version comes from requires-python above (>=3.11).
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+# F: pyflakes, E: pycodestyle errors, I: import sorting, UP: pyupgrade (modern syntax)
+select = ["F", "E", "I", "UP"]

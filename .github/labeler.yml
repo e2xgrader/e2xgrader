@@ -1,0 +1,44 @@
+# Labels for pull requests, based on the changed files (used by .github/workflows/labeler.yml).
+# Rules under one label are OR-ed. Syntax: https://github.com/actions/labeler
+# `breaking` and `workaround` are set by hand: the paths cannot tell.
+
+area/core:
+  - changed-files:
+      - any-glob-to-any-file: "packages/core/**"
+
+area/choice-cells:
+  - changed-files:
+      - any-glob-to-any-file: "packages/choice-cells/**"
+
+area/diagram-cell:
+  - changed-files:
+      - any-glob-to-any-file: "packages/diagram-cell/**"
+
+area/student:
+  - changed-files:
+      - any-glob-to-any-file: "packages/student/**"
+
+area/teacher:
+  - changed-files:
+      - any-glob-to-any-file: "packages/teacher/**"
+
+area/ci:
+  - changed-files:
+      - any-glob-to-any-file: ".github/**"
+
+area/dev-tooling:
+  - changed-files:
+      - any-glob-to-any-file: "scripts/**"
+      # Any file in the repository root (configs like package.json, pyproject.toml,
+      # eslint.config.mjs, ...), except docs, the license and the lock files.
+      - all-globs-to-any-file: ["*", "!*.md", "!LICENSE", "!uv.lock", "!yarn.lock"]
+
+dependencies:
+  - changed-files:
+      - any-glob-to-any-file: ["uv.lock", "yarn.lock"]
+
+documentation:
+  - changed-files:
+      # Markdown files anywhere, except the CHANGELOGs written at release time.
+      - all-globs-to-any-file: ["**/*.md", "!**/CHANGELOG.md"]
+      - any-glob-to-any-file: "packages/core/docs/**"

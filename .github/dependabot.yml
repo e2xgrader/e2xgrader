@@ -1,0 +1,20 @@
+version: 2
+updates:
+  # Keeps the pinned action SHAs (and their "# vX.Y.Z" comments) up to date.
+  - package-ecosystem: github-actions
+    directories:
+      - "/" # .github/workflows
+      - "/.github/actions/*" # local composite actions
+    schedule:
+      interval: weekly
+    # Replaces Dependabot's default labels (dependencies + github_actions).
+    # The labeler does not run on Dependabot PRs (read-only token), so add area/ci here.
+    labels: [dependencies, area/ci]
+    # One PR for all action updates instead of one per action.
+    groups:
+      github-actions:
+        patterns: ["*"]
+    # Only propose releases that are at least 7 days old, so a compromised
+    # release is usually found and pulled before it reaches us.
+    cooldown:
+      default-days: 7

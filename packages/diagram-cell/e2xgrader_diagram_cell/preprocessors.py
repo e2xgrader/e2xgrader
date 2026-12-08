@@ -1,5 +1,3 @@
-from typing import Tuple, Type
-
 from nbconvert.exporters.exporter import ResourcesDict
 from nbformat.notebooknode import NotebookNode
 from nbgrader.preprocessors import ClearSolutions
@@ -12,7 +10,7 @@ class DiagramCellPreprocessor:
         cell: NotebookNode,
         resources: ResourcesDict,
         cell_index: int,
-    ) -> Tuple[NotebookNode, ResourcesDict]:
+    ) -> tuple[NotebookNode, ResourcesDict]:
         """
         Preprocess a cell to clear solutions.
 
@@ -33,4 +31,4 @@ class DiagramCellPreprocessor:
         return cell, resources
 
 
-diagram_preprocessor: Tuple[str, Type] = ("diagram", DiagramCellPreprocessor)
+diagram_preprocessor: tuple[str, type] = ("diagram", DiagramCellPreprocessor)

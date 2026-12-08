@@ -22,6 +22,10 @@ const esModules = [
 module.exports = packageDir => ({
   ...jestJupyterLab(packageDir),
   automock: false,
+  // Run test files one after another. Tests that start a JupyterServer
+  // (@jupyterlab/testing) break when servers run in parallel: they can end up
+  // on the same port, and requests then fail with 403 (wrong token).
+  maxWorkers: 1,
   collectCoverageFrom: [
     'src/**/*.{ts,tsx}',
     '!src/**/*.d.ts',

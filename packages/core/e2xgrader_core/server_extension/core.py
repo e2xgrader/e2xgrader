@@ -1,12 +1,13 @@
 from traitlets import Any, List
 
-from ..apps import CourseInfoApp, E2xGraderApiApp, SharedMaterialsApp, AssignmentListApp
+from ..apps import AssignmentListApp, CourseInfoApp, E2xGraderApiApp, SharedMaterialsApp
 from ..base import BaseExtension
 
 
 class CoreExtension(BaseExtension):
     apps = List(
-        trait=Any(), default_value=[E2xGraderApiApp, CourseInfoApp, SharedMaterialsApp, AssignmentListApp]
+        trait=Any(),
+        default_value=[E2xGraderApiApp, CourseInfoApp, SharedMaterialsApp, AssignmentListApp],
     ).tag(config=True)
 
 

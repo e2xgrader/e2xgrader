@@ -1,5 +1,4 @@
 from importlib.metadata import entry_points
-from typing import Tuple
 
 from nbconvert.exporters.exporter import ResourcesDict
 from nbformat.notebooknode import NotebookNode
@@ -22,7 +21,7 @@ def turn_camel_case_to_snake_case(name: str) -> str:
 
 def preprocess_cell(
     self, cell: NotebookNode, resources: ResourcesDict, cell_index: int
-) -> Tuple[NotebookNode, ResourcesDict]:
+) -> tuple[NotebookNode, ResourcesDict]:
     """
     Preprocess a cell in the notebook.
 
