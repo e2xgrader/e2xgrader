@@ -17,6 +17,13 @@ class E2XGraderAPI(NbGraderAPI):
         assert isinstance(self.coursedir, CourseDirectory)
         return self.coursedir
 
+    @staticmethod
+    def _match_grade_cell(grades, name):
+        """Key of the grade cell named `name`, else the first one containing it, else None."""
+        if name in grades:
+            return name
+        return next((key for key in grades if name in key), None)
+
     def generate_feedback(self, assignment_id, student_id=None, force=True, hide_cells=False):
         """Run ``nbgrader generate_feedback`` for a particular assignment and student.
         Arguments
@@ -80,15 +87,11 @@ class E2XGraderAPI(NbGraderAPI):
             solution_cells = []
             for cell in notebook.solution_cells:
                 exact_match = cell.name in grades
-                if exact_match:
-                    grade = grades[cell.name]
-                    del grades[cell.name]
-                else:
-                    for name in grades:
-                        if cell.name in name:
-                            grade = grades[name]
-                            del grades[name]
-                            break
+                key = self._match_grade_cell(grades, cell.name)
+                if key is None:
+                    self.log.warning("No grade cell found for solution cell %s", cell.name)
+                    continue
+                grade = grades.pop(key)
                 solution_cells.append(
                     dict(
                         name=cell.name,
@@ -133,13 +136,10 @@ class E2XGraderAPI(NbGraderAPI):
 
             grades = {cell.name: cell for cell in notebook.grade_cells}
 
-            if task_id in grades:
-                grade_cell = grades[task_id]
-            else:
-                for name in grades:
-                    if task_id in name:
-                        grade_cell = grades[name]
-                        break
+            key = self._match_grade_cell(grades, task_id)
+            if key is None:
+                return []
+            grade_cell = grades[key]
 
             for grade in grade_cell.grades:
                 submissions.append(
