@@ -8,3 +8,7 @@ packages/*/e2xgrader_*
 **/ui-tests/package.json
 # Design documents and guides are hand-formatted prose (tables, snippets)
 docs/
+# Generated from the service's OpenAPI document by `jlpm generate:api-types`.
+# Never edit or reformat by hand — regenerate instead.
+packages/teacher/teacher-ui/openapi.json
+packages/teacher/teacher-ui/src/api/schema.d.ts
