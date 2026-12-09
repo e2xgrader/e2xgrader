@@ -40,11 +40,39 @@ class AppBundle:
     directory: Path
     title: str
 
+    def __post_init__(self) -> None:
+        _require(isinstance(self.directory, Path), "AppBundle.directory must be a Path", self)
+        _require(
+            isinstance(self.title, str) and bool(self.title.strip()),
+            "AppBundle.title must be a non-empty str",
+            self,
+        )
+
 
 @dataclass(frozen=True)
 class Feature:
+    """What a package adds to the service.
+
+    The fields are checked when the feature is created, i.e. when its package
+    is imported. An invalid feature then fails to load and is skipped (see
+    ``load_features``) instead of crashing ``create_app`` for all features.
+    """
+
     router: APIRouter
     app: AppBundle | None = None
+
+    def __post_init__(self) -> None:
+        _require(isinstance(self.router, APIRouter), "Feature.router must be an APIRouter", self)
+        _require(
+            self.app is None or isinstance(self.app, AppBundle),
+            "Feature.app must be an AppBundle or None",
+            self,
+        )
+
+
+def _require(condition: bool, message: str, obj: object) -> None:
+    if not condition:
+        raise TypeError(f"{message}, got {obj!r}")
 
 
 def load_features() -> dict[str, Feature]:

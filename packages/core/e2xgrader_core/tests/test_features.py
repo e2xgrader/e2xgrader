@@ -1,11 +1,17 @@
 import logging
 from dataclasses import dataclass
+from pathlib import Path
 
 import pytest
 from fastapi import APIRouter
 
 from e2xgrader_core.service import features
-from e2xgrader_core.service.features import ENTRY_POINT_GROUP, Feature, load_features
+from e2xgrader_core.service.features import (
+    ENTRY_POINT_GROUP,
+    AppBundle,
+    Feature,
+    load_features,
+)
 
 
 @dataclass
@@ -80,6 +86,22 @@ def test_loads_url_safe_names(installed, name):
     installed(FakeEntryPoint(name, feature))
 
     assert load_features() == {name: feature}
+
+
+# An invalid Feature raises while its package is imported, i.e. in entry_point.load(),
+# so load_features() skips it (test_skips_a_feature_that_fails_to_load).
+@pytest.mark.parametrize(
+    ("build", "field"),
+    [
+        (lambda: Feature(router=None), "Feature.router"),
+        (lambda: Feature(router=APIRouter(), app="dist"), "Feature.app"),
+        (lambda: AppBundle(directory="dist", title="App"), "AppBundle.directory"),
+        (lambda: AppBundle(directory=Path("dist"), title=" "), "AppBundle.title"),
+    ],
+)
+def test_invalid_fields_are_rejected_when_the_feature_is_created(build, field):
+    with pytest.raises(TypeError, match=field):
+        build()
 
 
 def test_skips_a_reserved_name(installed, caplog):

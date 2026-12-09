@@ -81,7 +81,12 @@ for the others (the same idea as plugin isolation, teacher D17).
 
 Added after M3a (`fix/harden-feature-loading`): a feature whose name is not
 URL-safe (`^[a-z][a-z0-9_-]*$`) is skipped too, because the name is a URL
-segment in `/api/v1/<name>/`, `/<name>/` and `/static/<name>/`.
+segment in `/api/v1/<name>/`, `/<name>/` and `/static/<name>/`. `Feature` and
+`AppBundle` check their fields when they are created (`router` is an
+`APIRouter`, `app` an `AppBundle` or `None`, `directory` a `Path`, `title` a
+non-empty string). An invalid feature therefore fails while its package is
+imported and is skipped like any other failing load, instead of crashing
+`create_app()` for all features.
 
 `create_app()` takes the features as an argument, so tests pass their own and
 never depend on what is installed.
