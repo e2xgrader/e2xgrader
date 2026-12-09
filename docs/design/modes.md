@@ -21,7 +21,7 @@ Status: direction agreed on 2026-12-09, details under review.
 | e2x cells (choice, diagram, …) | ✓ | ✓ | ✓ |
 | Notebook authoring (task and cell metadata, toolbar) | ✓ | – | – |
 | Teacher app (grading, assignments, authoring) | ✓ | – | – |
-| Assignments page (list, fetch) | – | ✓ | ✓ |
+| Assignments view (list, fetch) | – | ✓ | ✓ |
 | Submit and receipt | – | ✓ | ✓ |
 | Feedback | – | ✓ | optional |
 | Shared materials | – | ✓ | ✓ |
@@ -94,11 +94,16 @@ replaces `core`'s.
 | teacher D13 | Contracts and backends live in `core`. |
 | teacher M1 | Mode wiring happens in `core`. |
 | teacher Q4 | Resolved: `core`'s Tornado APIs go away (MD6). |
+| student S2 | Sidebar or main-area tab is open again (§7). |
 | student S4 | No separate student service; student adds the feature `student`. |
 | Issue #6 | The submit code it describes is replaced by the new student UI. |
 
 ## 7. Open
 
+- **Form of the assignments view**: a JupyterLab sidebar panel or a tab in the
+  main area. In the classic Notebook it was a tab next to the file browser.
+  Decided in the student milestones, from the workflow (student S2 is open
+  again until then).
 - **Teacher and student installed together** is not a supported setup. MD4
   keeps it from breaking, but the JupyterLab side is not tested.
 - **Exam restrictions**: which JupyterLab plugins `student_exam` switches off is
