@@ -101,7 +101,13 @@
         "schemaDir": "schema",
         "disabledExtensions": [
             "@jupyterlab/notebook-extension:widget-factory",
-            "@jupyterlab/apputils-extension:toolbar-registry"
+            "@jupyterlab/apputils-extension:toolbar-registry",
+            "@jupyter/nbgrader:formgrader",
+            "@jupyter/nbgrader:assignment-list",
+            "@jupyter/nbgrader:course-list",
+            "@jupyter/nbgrader:create-assignment",
+            "@jupyter/nbgrader:validate-assignment",
+            "@jupyter/nbgrader:menu"
         ]
     }
 }

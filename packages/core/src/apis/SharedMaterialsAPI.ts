@@ -2,9 +2,12 @@ import { ServerConnection } from '@jupyterlab/services';
 import { URLExt } from '@jupyterlab/coreutils';
 
 export namespace SharedMaterialsAPI {
-  export const SHARED_MATERIAL_API_PATH = 'e2xgrader/api/shared-materials';
+  // Old Tornado routes live under e2xgrader-legacy/ until the service replaces
+  // them; e2xgrader/ belongs to the service (docs/design/teacher-m1-mode-wiring.md).
+  export const SHARED_MATERIAL_API_PATH =
+    'e2xgrader-legacy/api/shared-materials';
   export const SHARED_MATERIAL_STATIC_FILE_PATH =
-    'e2xgrader/static/shared-materials/';
+    'e2xgrader-legacy/static/shared-materials/';
 
   export interface ISharedMaterial {
     label: string;

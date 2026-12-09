@@ -3,7 +3,7 @@ import json
 
 async def test_get_username(jp_fetch):
     # When
-    response = await jp_fetch("e2xgrader", "api", "course-info")
+    response = await jp_fetch("e2xgrader-legacy", "api", "course-info")
 
     # Then
     assert response.code == 200
