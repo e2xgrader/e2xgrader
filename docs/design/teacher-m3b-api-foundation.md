@@ -5,7 +5,7 @@ building on M3a ([`teacher-m3a-service-errors-security.md`](teacher-m3a-service-
 Status: **draft, under review**.
 
 **Done when:** `check:api-types` passes in CI, and the app shows the course,
-the versions and, in a read-only course, a banner, all from `context`.
+the versions and, in a read-only course, a read-only badge, all from `context`.
 
 M3b connects the app to the service for the first time. It adds the backend
 contract with an nbgrader skeleton, core's `context` endpoint, the OpenAPI
@@ -17,20 +17,29 @@ because `TestClient` missed the redirect bug in M2.
 
 **Who:** a teacher who opens the app (launcher, menu or browser tab).
 
-1. While the context loads, the header shows *e2xgrader*.
-2. Then the header shows the **course** (for now its id, e.g. *TestCourse-WS25*),
-   and a small footer shows the **versions** (*e2xgrader 0.1.0 · nbgrader 0.9.5*).
+App-wide state lives in a slim **top bar** above every page; pages keep their
+own headers (`frontend.md` §8.2). The layout is provisional: it will change
+once we have talked to users.
+
+1. While the context loads, the bar shows *e2xgrader*.
+2. Then the bar shows the **course** (for now its id, *e2xgrader ·
+   TestCourse-WS25*), and a small footer shows the **versions** (*e2xgrader
+   0.1.0 · nbgrader 0.9.5*).
 3. In a **read-only course** (the course hub's grader environment, where the
-   course directory is mounted read-only) a banner says: *This course is
-   read-only. You can look at everything, but not change anything.*
+   course directory is mounted read-only) the bar shows a *Read-only* badge;
+   its tooltip says: *This course is read-only. You can look at everything,
+   but not change anything.*
 4. If **no course is configured** (`nbgrader_config.py` sets no
-   `course_id`), the app shows the problem's `detail` instead of the course:
+   `course_id`), the bar shows the problem's `detail` instead of the course:
    *No course is configured. Set c.CourseDirectory.course_id in
    nbgrader_config.py.*
-5. If the **Jupyter session has expired**, the app stops loading and shows a
-   banner: *Your session has expired.* with a button *Log in again*. The button
-   reloads JupyterLab (or the browser tab), and Jupyter shows its login page.
-   Nothing reloads by itself, so no input is lost without warning.
+5. If the **Jupyter session has expired**, the bar shows a *Session expired*
+   badge with a button *Log in again*. The button reloads JupyterLab (or the
+   browser tab), and Jupyter shows its login page. Nothing reloads by itself,
+   so no input is lost without warning. Inside JupyterLab this needs the
+   IFrame's `allow-top-navigation-by-user-activation` sandbox flag.
+
+Errors from an action (M4 on) stay next to that action (`frontend.md` §10).
 
 ## 2. API
 
@@ -59,7 +68,7 @@ people with different roles share a course. Here one person owns the Jupyter
 server, and only two things limit them:
 
 1. **Global:** the course directory is read-only. No write works anywhere.
-   This is a **fact**, `context.course.writable`, and it drives the banner.
+   This is a **fact**, `context.course.writable`, and it drives the read-only badge.
 2. **Per resource, by state:** nbgrader's workflow (e.g. release only after
    generate, collect only after release). Resources whose operations depend on
    state carry an **`actions`** tree, and the server folds `writable` into it.
@@ -147,16 +156,19 @@ be merged unnoticed.
   `SessionExpiredError` and 4xx problems. `src/hooks/context/` with
   `keys.ts` and `useCourseContext()` (not `useContext`, which is React's).
   The query client's error callbacks set a "session expired" flag that the
-  banner reads.
+  top bar reads (`useSessionExpired()`).
 - Aliases `@api` and `@hooks` are added with their folders.
 
 ### 3.5 `teacher-ui`: the UI
 
-- Header with the course title, footer with the versions, the read-only banner
-  and the session-expired banner (§1). The button calls
-  `window.top.location.reload()`, which also reloads JupyterLab when the app
-  runs in its tab (same origin).
-- Loading and error states as in `frontend.md` §10.
+- `components/layout/`: `AppLayout` (top bar, page, footer), `TopBar` (course,
+  read-only badge, no-course detail, session expiry; §1) and `Footer`
+  (versions).
+- *Log in again* calls `window.top.location.reload()`, which also reloads
+  JupyterLab when the app runs in its tab (same origin, sandbox flag in §1).
+- `src/lib/errorMessage.ts`: `getErrorMessage` (`frontend.md` §5.4).
+- No UI primitives yet (`frontend.md` §9.3): the layout is provisional, so
+  they come with the first pages that need them (M4).
 
 ### 3.6 Integration test through the real proxy (`core`)
 
@@ -202,7 +214,7 @@ It starts a real service process (about 1–2 s), so it is marked
    files) and the CI step.
 7. `teacher-ui`: `http.ts`, `client.ts` with session expiry, `contextAPI`.
 8. `teacher-ui`: TanStack Query and `useCourseContext`.
-9. `teacher-ui`: header, footer and banners.
+9. `teacher-ui`: top bar and footer.
 10. Docs: CONTRIBUTING (regenerating the types).
 
 ## 4. To review
