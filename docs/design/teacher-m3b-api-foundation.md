@@ -164,10 +164,15 @@ With `pytest-jupyter` (already a test dependency): a Jupyter server with
 
 - `…/e2xgrader/api/v1/version` answers 200;
 - an unknown API path gives a 404 problem with the CSP header;
-- a `POST` without XSRF token gives the 403 problem;
 - **with teacher installed** (skipped otherwise): `…/e2xgrader/teacher`
-  redirects to `…/e2xgrader/teacher/` (the M2 bug), and the shell's
-  `baseUrl` contains `/user/test/`.
+  redirects to exactly `…/e2xgrader/teacher/` (the M2 bug; the test compares
+  the whole path, because the doubled URL ends the same way), and the shell's
+  `baseUrl` and `apiUrl` contain `/user/test/`.
+
+The XSRF check through the proxy waits for M4 (found while implementing):
+core has no `POST` route yet, and FastAPI matches the route before it runs
+the XSRF dependency, so a `POST` gives 405, not 403. The unit tests cover the
+check itself.
 
 It starts a real service process (about 1–2 s), so it is marked
 `integration`. CI runs it in the step from §3.3, where teacher is installed.
