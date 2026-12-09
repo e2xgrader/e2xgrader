@@ -1,0 +1,48 @@
+"""Features: what mode packages add to the service (docs/design/modes.md MD3).
+
+A package adds a feature with an entry point in the group
+``e2xgrader.features``. The entry point's name is the feature's name and its
+URL segment (``/api/v1/<name>/``); its target is a ``Feature``::
+
+    [project.entry-points."e2xgrader.features"]
+    teacher = "e2xgrader_teacher.service:feature"
+"""
+
+import logging
+from dataclasses import dataclass
+from importlib.metadata import entry_points
+
+from fastapi import APIRouter
+
+ENTRY_POINT_GROUP = "e2xgrader.features"
+
+log = logging.getLogger(__name__)
+
+
+@dataclass(frozen=True)
+class Feature:
+    router: APIRouter
+
+
+def load_features() -> dict[str, Feature]:
+    """Load the features of all installed packages, by name.
+
+    A feature that fails to load is logged and skipped, so one broken package
+    cannot take down the service for the others.
+    """
+    features: dict[str, Feature] = {}
+    for entry_point in entry_points(group=ENTRY_POINT_GROUP):
+        name = entry_point.name
+        if name in features:
+            log.error("Skipping feature %r from %s: the name is taken", name, entry_point.value)
+            continue
+        try:
+            feature = entry_point.load()
+        except Exception:
+            log.exception("Skipping feature %r: %s failed to load", name, entry_point.value)
+            continue
+        if not isinstance(feature, Feature):
+            log.error("Skipping feature %r: %s is not a Feature", name, entry_point.value)
+            continue
+        features[name] = feature
+    return features

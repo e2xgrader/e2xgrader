@@ -1,6 +1,5 @@
 """Starts the service. jupyter-server-proxy runs it as
-
-    python -m e2xgrader_core.service --uds <socket> --root-path <public prefix>
+``python -m e2xgrader_core.service --uds <socket> --root-path <public prefix>``.
 """
 
 import argparse
@@ -8,6 +7,7 @@ import argparse
 import uvicorn
 
 from .app import create_app
+from .features import load_features
 
 
 def main() -> None:
@@ -20,7 +20,8 @@ def main() -> None:
     )
     args = parser.parse_args()
 
-    uvicorn.run(create_app(), uds=args.uds, root_path=args.root_path.rstrip("/"))
+    app = create_app(load_features())
+    uvicorn.run(app, uds=args.uds, root_path=args.root_path.rstrip("/"))
 
 
 if __name__ == "__main__":

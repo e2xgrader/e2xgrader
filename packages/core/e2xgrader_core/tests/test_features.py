@@ -1,0 +1,75 @@
+import logging
+from dataclasses import dataclass
+
+import pytest
+from fastapi import APIRouter
+
+from e2xgrader_core.service import features
+from e2xgrader_core.service.features import ENTRY_POINT_GROUP, Feature, load_features
+
+
+@dataclass
+class FakeEntryPoint:
+    """Stands in for importlib.metadata.EntryPoint.
+
+    ``load()`` returns ``target``, or raises it if it is an exception.
+    """
+
+    name: str
+    target: object
+    value: str = "some_package.service:feature"
+
+    def load(self) -> object:
+        if isinstance(self.target, Exception):
+            raise self.target
+        return self.target
+
+
+@pytest.fixture
+def installed(monkeypatch):
+    """Sets which entry points load_features() finds."""
+
+    def install(*entry_points: FakeEntryPoint) -> None:
+        def fake_entry_points(group: str) -> list[FakeEntryPoint]:
+            return list(entry_points) if group == ENTRY_POINT_GROUP else []
+
+        monkeypatch.setattr(features, "entry_points", fake_entry_points)
+
+    return install
+
+
+def test_loads_a_feature(installed):
+    feature = Feature(router=APIRouter())
+    installed(FakeEntryPoint("demo", feature))
+
+    assert load_features() == {"demo": feature}
+
+
+def test_skips_a_feature_that_fails_to_load(installed, caplog):
+    good = Feature(router=APIRouter())
+    installed(FakeEntryPoint("broken", ImportError("no module")), FakeEntryPoint("good", good))
+
+    with caplog.at_level(logging.ERROR):
+        assert load_features() == {"good": good}
+
+    assert "'broken'" in caplog.text
+
+
+def test_skips_a_target_that_is_not_a_feature(installed, caplog):
+    installed(FakeEntryPoint("bare", APIRouter()))
+
+    with caplog.at_level(logging.ERROR):
+        assert load_features() == {}
+
+    assert "is not a Feature" in caplog.text
+
+
+def test_skips_a_second_feature_with_the_same_name(installed, caplog):
+    first = Feature(router=APIRouter())
+    second = Feature(router=APIRouter())
+    installed(FakeEntryPoint("demo", first), FakeEntryPoint("demo", second))
+
+    with caplog.at_level(logging.ERROR):
+        assert load_features() == {"demo": first}
+
+    assert "the name is taken" in caplog.text
