@@ -14,6 +14,7 @@ from collections.abc import Mapping
 from fastapi import APIRouter, Depends, FastAPI
 
 from .. import __version__
+from .context.router import router as context_router
 from .exception_handlers import add_exception_handlers
 from .feature_apps import mount_feature_app
 from .features import Feature
@@ -41,6 +42,7 @@ def create_app(features: Mapping[str, Feature]) -> FastAPI:
         prefix=API_PREFIX, responses=PROBLEM_RESPONSES, dependencies=[Depends(check_xsrf)]
     )
     api.include_router(version_router)
+    api.include_router(context_router)
     for name, feature in features.items():
         api.include_router(feature.router, prefix=f"/{name}")
     app.include_router(api)

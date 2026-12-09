@@ -9,8 +9,11 @@ implementation exists, e.g. the planned e2x exchange service (teacher-mode D13).
 """
 
 import os
+from functools import cache
+from typing import Annotated
 
 import nbgrader
+from fastapi import Depends
 from nbgrader.apps import NbGrader
 from nbgrader.coursedir import CourseDirectory
 from pydantic import BaseModel
@@ -63,3 +66,20 @@ class NbgraderBackend:
 
     def info(self) -> BackendInfo:
         return BackendInfo(name="nbgrader", version=nbgrader.__version__)
+
+
+@cache
+def get_backend() -> NbgraderBackend:
+    """The backend, created on the first request that needs it and reused afterwards.
+
+    Not at start-up: if creating it fails (e.g. a broken nbgrader_config.py),
+    that request gets a problem response, the service keeps running, and the
+    next request tries again (``cache`` does not store exceptions). Changes to
+    nbgrader_config.py need a restart of Jupyter, as with nbgrader itself.
+    """
+    return NbgraderBackend()
+
+
+# For routes: ``def route(backend: BackendDep)``. Tests replace it through
+# ``app.dependency_overrides[get_backend]``.
+BackendDep = Annotated[NbgraderBackend, Depends(get_backend)]
