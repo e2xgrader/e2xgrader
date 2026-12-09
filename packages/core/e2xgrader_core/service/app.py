@@ -11,11 +11,14 @@ See docs/design/teacher-mode.md §3.2.
 
 from collections.abc import Mapping
 
-from fastapi import APIRouter, FastAPI
+from fastapi import APIRouter, Depends, FastAPI
 
 from .. import __version__
+from .exception_handlers import add_exception_handlers
 from .feature_apps import mount_feature_app
 from .features import Feature
+from .problems import PROBLEM_RESPONSES, use_problem_media_type
+from .security import add_frame_ancestors, check_xsrf
 from .version.router import router as version_router
 
 API_PREFIX = "/api/v1"
@@ -28,8 +31,15 @@ def create_app(features: Mapping[str, Feature]) -> FastAPI:
     never depend on what is installed.
     """
     app = FastAPI(title="e2xgrader", version=__version__)
+    add_exception_handlers(app)
+    add_frame_ancestors(app)
+    use_problem_media_type(app)
 
-    api = APIRouter(prefix=API_PREFIX)
+    # Router-level responses and dependencies reach every route included below,
+    # features too, so no feature can forget the XSRF check.
+    api = APIRouter(
+        prefix=API_PREFIX, responses=PROBLEM_RESPONSES, dependencies=[Depends(check_xsrf)]
+    )
     api.include_router(version_router)
     for name, feature in features.items():
         api.include_router(feature.router, prefix=f"/{name}")

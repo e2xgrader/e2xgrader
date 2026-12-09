@@ -103,7 +103,7 @@ packages/teacher/
 ```
 
 Where `export_openapi.py` and `openapi.json` live (one document for all
-features, or one per mode) is decided in M3.
+features, or one per mode) is decided in M3b.
 
 Per resource the service follows e2x-course-hub:
 
@@ -309,7 +309,8 @@ previous one is merged.
 | M0 | This document and `frontend.md` committed | Merged |
 | M1 | Mode wiring in `core` ([`modes.md`](modes.md)): the service with `version`, its proxy entry point, feature loading from entry points, nbgrader's UI switched off | A fresh install of `teacher` shows no nbgrader UI, and `…/e2xgrader/api/v1/version` answers |
 | M2 | App scaffold: `teacher-ui` per the `frontend.md` checklist, shell, static files, build integration, CI, JupyterLab commands | The empty app opens in a JupyterLab tab and in a browser tab, also under a JupyterHub `base_url` |
-| M3 | API foundation: errors and handlers (incl. 422), XSRF and CSP, contract + loader + `NbgraderBackend` skeleton, OpenAPI export and generated types, `context` with `actions`, session-expiry handling in `client.ts` | `check:api-types` passes in CI; the app shows the `context` data |
+| M3a | Service errors and security in `core` ([`teacher-m3a-service-errors-security.md`](teacher-m3a-service-errors-security.md)): errors and problem+json handlers (incl. 422), problem schemas in the OpenAPI document, XSRF check, `frame-ancestors` CSP | Every API error is a typed problem; unsafe requests without XSRF token get a 403; other sites cannot frame the service |
+| M3b | API foundation: contract + loader + `NbgraderBackend` skeleton, `context` with `actions`, OpenAPI export per app and generated types, `client.ts` with session-expiry banner, TanStack Query | `check:api-types` passes in CI; the app shows the course, the versions and a read-only banner from `context` |
 | M4 | Assignments: list, create, edit, delete | Usable end to end |
 | M5 | Background jobs; assignment workflow: generate, release, collect, autograde, feedback | Usable end to end, including runs longer than 5 minutes |
 | M6 | Students | Usable end to end |
@@ -348,7 +349,6 @@ The throwaway prototype is on the branch `spike/fastapi-proxy`
 | Start-up cost? | About 1.3 s for the first request, about 10 ms afterwards. |
 | Real JupyterHub deployments? | Yes, on two of our hubs, including one under a sub-path with several prefix segments (`/jupyterhub/uebung/user/<name>/`). The URL works with and without the trailing slash; nothing unusual arrives through the hubs' proxies. |
 
-Gaps the spike found, all scheduled for M3: problem+json for 422, the
-`frame-ancestors` CSP, errors in the OpenAPI document, exempting
-token-authenticated requests from the XSRF check, and session-expiry handling
-in the frontend.
+Gaps the spike found: problem+json for 422, the `frame-ancestors` CSP, errors
+in the OpenAPI document and exempting token-authenticated requests from the
+XSRF check (all M3a); session-expiry handling in the frontend (M3b).
