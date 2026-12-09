@@ -11,17 +11,35 @@ URL segment (``/api/v1/<name>/``); its target is a ``Feature``::
 import logging
 from dataclasses import dataclass
 from importlib.metadata import entry_points
+from pathlib import Path
 
 from fastapi import APIRouter
 
 ENTRY_POINT_GROUP = "e2xgrader.features"
 
+# A feature's pages live at /<name>/, so these names would collide with the
+# service's own paths.
+RESERVED_NAMES = frozenset({"api", "static", "docs", "redoc", "openapi.json"})
+
 log = logging.getLogger(__name__)
+
+
+@dataclass(frozen=True)
+class AppBundle:
+    """A feature's built web app (docs/design/teacher-m2-app-scaffold.md).
+
+    ``directory`` is the build output with ``main.js`` and ``assets/main.css``;
+    ``title`` is the page title.
+    """
+
+    directory: Path
+    title: str
 
 
 @dataclass(frozen=True)
 class Feature:
     router: APIRouter
+    app: AppBundle | None = None
 
 
 def load_features() -> dict[str, Feature]:
@@ -33,6 +51,9 @@ def load_features() -> dict[str, Feature]:
     features: dict[str, Feature] = {}
     for entry_point in entry_points(group=ENTRY_POINT_GROUP):
         name = entry_point.name
+        if name in RESERVED_NAMES:
+            log.error("Skipping feature %r from %s: the name is reserved", name, entry_point.value)
+            continue
         if name in features:
             log.error("Skipping feature %r from %s: the name is taken", name, entry_point.value)
             continue

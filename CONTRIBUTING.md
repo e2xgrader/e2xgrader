@@ -38,6 +38,13 @@ core
 └── teacher        → core, choice-cells, diagram-cell
 ```
 
+`packages/teacher/teacher-ui` (`@e2xgrader/teacher-ui`) is not a JupyterLab
+extension but a standalone React app: the teacher app, which the e2xgrader
+service serves at `{base_url}e2xgrader/teacher/` and JupyterLab opens in a tab.
+It is part of the teacher package: teacher's build builds it, and the
+`e2xgrader_teacher` wheel ships it. It follows
+[`docs/dev/frontend.md`](docs/dev/frontend.md) (deviations: teacher-mode D10).
+
 When you develop, you set up **one package plus everything it depends on**,
 e.g. `choice-cells` gives you `core` and `choice-cells`. Section
 [5.2](#52-which-setup-do-i-need) helps you choose.
@@ -241,6 +248,11 @@ e2xlab          # terminal 2, in your notebook folder: starts JupyterLab (see st
 | Settings schema (`schema/`)                     | restart `jlpm watch` and JupyterLab        |
 | Dependencies, or you pulled changes from others | run `jlpm dev <package>` again             |
 
+**The teacher app (`teacher-ui`)**: in the teacher setup, `jlpm watch` also
+rebuilds it. After a change, reload the app (in its JupyterLab tab: refresh
+the browser). There is no hot reload: Vite's dev server is not set up, because
+the app talks to the real service behind Jupyter's login.
+
 ### 5.4 Switching and cleaning up
 
 Stop `jlpm watch` and JupyterLab first. Then:
@@ -359,6 +371,10 @@ jlpm deps:check
 If several packages use the same dependency, they must use the same version.
 `jlpm deps:check` reports differences and `jlpm deps:fix` aligns them.
 
+`teacher-ui` is exempt: it is a standalone app on current React and TypeScript,
+while the JupyterLab extensions stay on JupyterLab's versions. `deps:check` only
+looks at `packages/*/package.json`, so it does not see `teacher-ui`.
+
 ### 6.2 Python dependencies
 
 ```bash
@@ -443,7 +459,9 @@ setup. `pytest packages/core` works in every setup, because every setup
 contains core and the development tools.
 
 Linting runs once for the whole repository with one configuration (ESLint,
-Prettier, Stylelint). Packages have no lint configuration of their own.
+Prettier, Stylelint). Packages have no lint configuration of their own, except
+`teacher-ui`: it has its own ESLint config (React rules), which
+`jlpm lint:check` and `jlpm lint` run as well. Prettier is the same everywhere.
 
 The Playwright integration tests in `packages/*/ui-tests` are not yet set up
 for the monorepo.

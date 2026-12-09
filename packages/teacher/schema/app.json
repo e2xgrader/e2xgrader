@@ -1,0 +1,20 @@
+{
+  "jupyter.lab.menus": {
+    "main": [
+      {
+        "id": "jp-mainmenu-e2xgrader",
+        "label": "e2xgrader",
+        "rank": 100,
+        "items": [
+          { "command": "e2xgrader:open-app", "rank": 1 },
+          { "command": "e2xgrader:open-app-in-browser-tab", "rank": 2 }
+        ]
+      }
+    ]
+  },
+  "title": "e2xgrader app",
+  "description": "Opens the e2xgrader teacher app.",
+  "type": "object",
+  "properties": {},
+  "additionalProperties": false
+}

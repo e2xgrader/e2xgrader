@@ -20,6 +20,7 @@ import { AddNbGraderTaskCommand } from './commands/addNbGraderTaskCommand';
 import { ISettingRegistry } from '@jupyterlab/settingregistry';
 import { AddPluginTaskCommand } from './commands/addPluginTaskCommand';
 import { AddTaskWidget } from './AddTaskWidget';
+import { appPlugin } from './app/plugin';
 //import {CommandPalette} from '@lumino/widgets';
 //import {EditableCommandPalette} from "@e2xgrader/core";
 
@@ -171,7 +172,8 @@ const authoringCommandsPlugin: JupyterFrontEndPlugin<void> = {
 export default [
   cellFactoryPlugin,
   toolbarWidgetFactoryPlugin,
-  authoringCommandsPlugin
+  authoringCommandsPlugin,
+  appPlugin
 ] as JupyterFrontEndPlugin<any>[];
 
 export * from './icons';

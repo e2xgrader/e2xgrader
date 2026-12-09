@@ -14,6 +14,7 @@ from collections.abc import Mapping
 from fastapi import APIRouter, FastAPI
 
 from .. import __version__
+from .feature_apps import mount_feature_app
 from .features import Feature
 from .version.router import router as version_router
 
@@ -33,5 +34,9 @@ def create_app(features: Mapping[str, Feature]) -> FastAPI:
     for name, feature in features.items():
         api.include_router(feature.router, prefix=f"/{name}")
     app.include_router(api)
+
+    for name, feature in features.items():
+        if feature.app is not None:
+            mount_feature_app(app, name, feature.app, api_prefix=API_PREFIX)
 
     return app

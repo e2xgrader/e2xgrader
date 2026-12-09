@@ -8,6 +8,8 @@ node_modules/
 .ipynb_checkpoints
 *.tsbuildinfo
 e2xgrader_teacher/labextension
+# Build output of teacher-ui (vite build), served by the e2xgrader service
+e2xgrader_teacher/service/static/teacher-ui
 # Version file is handled by hatchling
 e2xgrader_teacher/_version.py
 
