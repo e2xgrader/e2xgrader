@@ -11,7 +11,7 @@
         "packages/teacher/teacher-ui"
     ],
     "scripts": {
-        "build": "jlpm workspaces foreach -tv --exclude e2xgrader-monorepo run build",
+        "build": "jlpm workspaces foreach -tv --exclude e2xgrader-monorepo --exclude @e2xgrader/teacher-ui run build",
         "build:prod": "jlpm workspaces foreach -tv --exclude e2xgrader-monorepo run build:prod",
         "watch": "bash scripts/watch.sh",
         "lab": "bash scripts/lab.sh",

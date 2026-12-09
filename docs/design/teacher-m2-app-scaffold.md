@@ -129,15 +129,18 @@ A new project at `packages/teacher/teacher-ui/`, set up along the
   `teacher-ui` is a standalone app on current versions, and syncpack would
   report those as mismatches.
 - **Build:**
-  - `teacher-ui`'s `build` is `tsc -b && vite build`. The root `jlpm build`
-    runs it with all other workspaces.
-  - `packages/teacher`'s `build:prod` also builds `teacher-ui`, so
-    `pip install` (`hatch-jupyter-builder`) produces both bundles. The root
-    `build:prod` does not build it twice, because `teacher-ui` has no
+  - `teacher-ui`'s `build` is `tsc -b && vite build`.
+  - `packages/teacher`'s `build` and `build:prod` also build `teacher-ui`
+    (`build:ui`), so `jlpm dev teacher` (which builds only the setup's
+    packages), `pip install` (`hatch-jupyter-builder`) and CI produce both
+    bundles. The root `build` excludes `teacher-ui` so it is not built twice;
+    the root `build:prod` does not reach it, because `teacher-ui` has no
     `build:prod` script.
-  - The wheel includes the bundle through hatch `artifacts` (it is build
-    output and ignored by git); `main.js` joins the `ensured-targets`.
-  - `jlpm watch` also runs `vite build --watch`.
+  - The wheel and sdist include the bundle through hatch `artifacts` (it is
+    build output and ignored by git); `main.js` joins the `ensured-targets`
+    and `skip-if-exists`.
+  - `packages/teacher`'s `watch` also runs `vite build --watch`, so `jlpm watch`
+    covers it; `clean:all` removes the bundle.
 - **Lint:** the root `lint:check` also runs `teacher-ui`'s own ESLint config;
   the root ESLint only covers `packages/*/src`. CI keeps calling
   `jlpm lint:check`, so the workflow does not change.
