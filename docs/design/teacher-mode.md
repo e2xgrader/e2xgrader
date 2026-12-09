@@ -130,9 +130,14 @@ JupyterHub, followed by the proxy name of `core`'s service, `e2xgrader/`
 
 The exact paths of the shell and the bundle are settled in M2.
 
-- The proxy forwards the **full path** (`absolute_url: True`), and the public
-  prefix is the ASGI `root_path`, set by uvicorn. This is the ASGI convention. With a stripped
-  path, mounted sub-apps such as `StaticFiles` answer 404 (spike finding).
+- The proxy **strips the prefix** (`absolute_url: False`), and uvicorn puts it
+  back (`--root-path`): it prepends it to the path and sets the ASGI
+  `root_path`, which Starlette strips again for routing. This is the ASGI
+  convention, and mounted sub-apps such as `StaticFiles` work with it.
+  - **Pitfall:** with `absolute_url: True` the prefix is doubled, because
+    uvicorn prepends it to a path that already contains it (found in M1). The
+    spike used `True` together with FastAPI's `root_path` parameter, which does
+    not prepend; that parameter is deprecated now.
 - Routes and the OpenAPI paths are prefix-free (`/api/v1/...`).
 - The shell injects `window.__APP_CONFIG__`: `baseUrl`, `apiUrl`, and the
   JupyterLab URLs the app links to (opening a notebook, the file browser). No

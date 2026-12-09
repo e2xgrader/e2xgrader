@@ -25,6 +25,7 @@ classifiers = [
 dependencies = [
     "fastapi>=0.165",
     "jupyter_server>=2.13.0,<3",
+    "jupyter-server-proxy>=4.6",
     "nbgrader>=0.9.0",
     "uvicorn>=0.56"
 ]
@@ -46,6 +47,10 @@ docs = [
 
 [project.entry-points."nbconvert.exporters"]
 e2xgrader = "e2xgrader_core.exporters.exporter:E2xGraderExporter"
+
+# Serves the e2xgrader service at {base_url}e2xgrader/ (see e2xgrader_core/proxy.py).
+[project.entry-points.jupyter_serverproxy_servers]
+e2xgrader = "e2xgrader_core.proxy:setup_e2xgrader"
 
 [tool.hatch.version]
 source = "nodejs"

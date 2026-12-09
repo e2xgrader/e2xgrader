@@ -98,7 +98,7 @@ Settings, as validated by the spike:
 |---|---|---|
 | `command` | `[sys.executable, "-m", "e2xgrader_core.service", "--uds", "{unix_socket}", "--root-path", "{base_url}e2xgrader"]` | Same Python as Jupyter |
 | `unix_socket` | `True` | Other users on a shared machine cannot reach the service without going through Jupyter |
-| `absolute_url` | `True` | ASGI convention; with a stripped path, mounted sub-apps answer 404 |
+| `absolute_url` | `False` | The proxy strips the prefix and uvicorn puts it back (ASGI convention). With `True` the prefix is doubled, because uvicorn prepends `--root-path` (found while testing M1) |
 | `timeout` | `30` | Seconds to wait for the process to start |
 | `launcher_entry` | `{"enabled": False}` | Modes add their own commands (teacher-mode §3.4) |
 

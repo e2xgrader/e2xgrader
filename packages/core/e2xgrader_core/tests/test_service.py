@@ -15,9 +15,9 @@ def test_version():
     assert response.json() == {"version": __version__}
 
 
-def test_version_with_full_path_from_proxy():
-    # jupyter-server-proxy forwards the full path (absolute_url: True), and
-    # uvicorn sets the prefix as root_path, which Starlette strips.
+def test_version_with_the_public_prefix():
+    # What the app gets behind the proxy: uvicorn has prepended the prefix to
+    # the path and set it as root_path, which Starlette strips for routing.
     prefix = "/user/student/e2xgrader"
     client = TestClient(create_app({}), root_path=prefix)
 
