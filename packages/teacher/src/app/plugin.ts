@@ -31,7 +31,8 @@ function createAppWidget(label: string): MainAreaWidget<IFrame> {
       'allow-forms',
       'allow-downloads',
       'allow-popups',
-      'popups-to-escape-sandbox' // tabs the app opens are not sandboxed
+      'popups-to-escape-sandbox', // tabs the app opens are not sandboxed
+      'allow-top-navigation-by-user-activation' // "Log in again" reloads JupyterLab
     ]
   });
   content.url = appUrl();

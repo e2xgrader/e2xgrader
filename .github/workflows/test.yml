@@ -28,6 +28,25 @@ jobs:
       - name: Test (jest)
         run: jlpm test
 
+  # The teacher app's generated API types must match the service
+  # (docs/design/teacher-m3b-api-foundation.md §3.3), and the service must work
+  # through the real proxy with the teacher feature installed (§3.6).
+  api-types:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+
+      # Core and teacher, Python only: the export imports the teacher feature.
+      - name: Install core and teacher
+        run: SKIP_JUPYTER_BUILDER=1 uv sync --locked --package e2xgrader_teacher --group dev
+      - name: Check generated API types
+        run: jlpm workspace @e2xgrader/teacher-ui check:api-types
+      - name: Test through the proxy, with teacher installed
+        run: uv run --no-sync pytest packages/core -m integration
+
   python:
     runs-on: ubuntu-latest
     strategy:

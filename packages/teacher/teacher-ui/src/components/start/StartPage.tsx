@@ -3,8 +3,8 @@ export function StartPage() {
   return (
     <div>
       <header className="bg-white border-b border-gray-200 px-10 py-8">
-        <h1 className="text-3xl font-bold text-gray-900 m-0">e2xgrader</h1>
-        <p className="mt-1 text-gray-500">Teacher</p>
+        <h1 className="text-3xl font-bold text-gray-900 m-0">Overview</h1>
+        <p className="mt-1 text-gray-500">Assignments, grading and authoring</p>
       </header>
 
       <div className="px-10 py-8 max-w-5xl">

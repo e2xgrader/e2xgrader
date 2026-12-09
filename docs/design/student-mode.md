@@ -32,7 +32,7 @@ shared with teacher mode, is in [`modes.md`](modes.md).
 | S1 | The course is the context of the workspace. It comes from the API (`GET /context`), not from released assignments or from config read by the frontend. | One course per workspace. The course must show even when nothing is released. |
 | S2 | The frontend is a **JupyterLab extension** in `packages/student`: an assignments view and a command in the notebook toolbar for submitting. Whether the view is a sidebar panel or a main-area tab is open (Q3). | Students work in notebooks; *Open* and *Submit* belong next to them. |
 | S3 | From `frontend.md`, the student extension adopts the API and data conventions: generated types, `api/` → `hooks/` layering, TanStack Query. It uses **JupyterLab's CSS variables instead of Tailwind**. | Same safety as the teacher app, but a native look inside JupyterLab. This is a deliberate deviation from `frontend.md`, which targets standalone apps. |
-| S4 | The API is the feature `student` of the **e2xgrader service in `core`**: FastAPI behind `jupyter-server-proxy`, with contracts, backends and loader shared with teacher mode ([`modes.md`](modes.md) MD2, MD3). | One service and one set of contracts for all modes. A local service is needed in any case, because fetching and submitting copy files into and out of the workspace. |
+| S4 | The API is the feature `student` of the **e2xgrader service in `core`**: FastAPI behind `jupyter-server-proxy`, with the nbgrader access (`service/backend.py`) shared with teacher mode ([`modes.md`](modes.md) MD2, MD3; teacher-mode D13). | One service and one place that talks to nbgrader for all modes. A local service is needed in any case, because fetching and submitting copy files into and out of the workspace. |
 | S5 | Exchanges are behind an **`ExchangeBackend` contract** in `core`, shared by student and teacher mode. The nbgrader exchange is the first implementation; an API-based e2x exchange service (similar to ngshare, with permissions from e2x-hub-rbac) is planned. | Swap the exchange without touching either UI. |
 | S6 | **The exchange enforces the rules**: size and time limits, deadline, late policy. The UI only shows them. | One place for the rules. Note: nbgrader's file-system exchange cannot truly block a submission (students can write to the inbound folder), so there the block is UI-only. |
 | S7 | **Submitting is never blocked by checks.** A submission is an upload, limited only by the exchange. Validation, if offered later, is optional and never in the way. | A failed or slow check must not cost a student their submission. |
@@ -92,7 +92,7 @@ errors, XSRF check, `actions` on every resource. `context` is `core`'s endpoint
 
 | Endpoint | Purpose |
 |---|---|
-| `GET /context` | Course (`id`, `title`), `actions` |
+| `GET /context` | Course (`id`, `title`, `writable`), versions; core's endpoint, defined in [`teacher-m3b-api-foundation.md`](teacher-m3b-api-foundation.md) §2.1 (no `actions`, see §2.2 there) |
 | `GET /assignments` | Per assignment: `id`, `duedate`, `late_submissions` (`allowed` / `blocked`), `after_submit` (`confirm` / `exit_screen`), `state` (`released` / `fetched`), notebook paths, latest submission, `actions` (`fetch`, `submit`, `fetchFeedback`) |
 | `POST /assignments/{id}/fetch` | First fetch. `409` if the assignment is already in the workspace (S12) |
 | `GET /assignments/{id}/submissions` | History: `id`, `timestamp`, `late`, receipt, `feedback` (`none` / `available` / `fetched`), feedback paths |

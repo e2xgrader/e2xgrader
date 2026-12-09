@@ -13,7 +13,7 @@ from collections.abc import Mapping
 
 from fastapi import APIRouter, Depends, FastAPI
 
-from .. import __version__
+from .context.router import router as context_router
 from .exception_handlers import add_exception_handlers
 from .feature_apps import mount_feature_app
 from .features import Feature
@@ -21,7 +21,11 @@ from .problems import PROBLEM_RESPONSES, use_problem_media_type
 from .security import add_frame_ancestors, check_xsrf
 from .version.router import router as version_router
 
-API_PREFIX = "/api/v1"
+# The OpenAPI document's info.version is the version of the API, not of the
+# package (that is GET /api/v1/version). It keeps the committed openapi.json
+# the same in every environment and across releases.
+API_VERSION = "1"
+API_PREFIX = f"/api/v{API_VERSION}"
 
 
 def create_app(features: Mapping[str, Feature]) -> FastAPI:
@@ -30,7 +34,7 @@ def create_app(features: Mapping[str, Feature]) -> FastAPI:
     The features are passed in (``load_features()`` in production), so tests
     never depend on what is installed.
     """
-    app = FastAPI(title="e2xgrader", version=__version__)
+    app = FastAPI(title="e2xgrader", version=API_VERSION)
     add_exception_handlers(app)
     add_frame_ancestors(app)
     use_problem_media_type(app)
@@ -41,6 +45,7 @@ def create_app(features: Mapping[str, Feature]) -> FastAPI:
         prefix=API_PREFIX, responses=PROBLEM_RESPONSES, dependencies=[Depends(check_xsrf)]
     )
     api.include_router(version_router)
+    api.include_router(context_router)
     for name, feature in features.items():
         api.include_router(feature.router, prefix=f"/{name}")
     app.include_router(api)

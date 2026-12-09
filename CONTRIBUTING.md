@@ -245,6 +245,7 @@ e2xlab          # terminal 2, in your notebook folder: starts JupyterLab (see st
 | ----------------------------------------------- | ------------------------------------------ |
 | TypeScript or CSS                               | wait for `jlpm watch`, refresh the browser |
 | Python                                          | restart JupyterLab                         |
+| A route or model of the service's API           | also regenerate the API types (see below)  |
 | Settings schema (`schema/`)                     | restart `jlpm watch` and JupyterLab        |
 | Dependencies, or you pulled changes from others | run `jlpm dev <package>` again             |
 
@@ -252,6 +253,21 @@ e2xlab          # terminal 2, in your notebook folder: starts JupyterLab (see st
 rebuilds it. After a change, reload the app (in its JupyterLab tab: refresh
 the browser). There is no hot reload: Vite's dev server is not set up, because
 the app talks to the real service behind Jupyter's login.
+
+**The API types**: `teacher-ui` does not declare the service's request and
+response shapes by hand. They are generated from the service's OpenAPI
+document into two committed files, `teacher-ui/openapi.json` and
+`teacher-ui/src/api/schema.d.ts`. After you change a route or a model of the
+service (in core or teacher), regenerate them in the teacher setup:
+
+```bash
+jlpm workspace @e2xgrader/teacher-ui generate:api-types
+```
+
+Commit both files together with the change, so the diff shows how the API
+changed. Never edit them by hand (Prettier and ESLint skip them). CI
+regenerates them (`check:api-types`) and fails if the committed files differ.
+Background: [`docs/design/teacher-m3b-api-foundation.md`](docs/design/teacher-m3b-api-foundation.md) §3.3.
 
 ### 5.4 Switching and cleaning up
 

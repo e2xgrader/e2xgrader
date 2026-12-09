@@ -54,7 +54,7 @@ packages/core/e2xgrader_core/
 │   ├── __main__.py        started by the proxy
 │   ├── features.py        Feature model, loading from entry points
 │   └── version/           GET /api/v1/version
-└── (M3) errors, contract/, backends/nbgrader/, loader, context/
+└── (M3) errors, service/backend.py (nbgrader access), context/
 
 packages/teacher/e2xgrader_teacher/service/   feature "teacher"
 packages/student/e2xgrader_student/service/   feature "student"

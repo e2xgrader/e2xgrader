@@ -60,3 +60,17 @@ class Conflict(APIError):
     status_code = 409
     type_uri = "about:blank"
     title = "Conflict"
+
+
+class CourseNotConfigured(APIError):
+    """The backend has no course: the service runs, but has nothing to serve yet.
+
+    ``hint`` says how to configure one; only the backend knows how.
+    """
+
+    status_code = 503
+    type_uri = "urn:e2xgrader:course-not-configured"
+    title = "No course configured"
+
+    def __init__(self, hint: str) -> None:
+        super().__init__(f"No course is configured. {hint}")
