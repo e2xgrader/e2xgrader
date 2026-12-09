@@ -9,6 +9,7 @@ URL segment (``/api/v1/<name>/``); its target is a ``Feature``::
 """
 
 import logging
+import re
 from dataclasses import dataclass
 from importlib.metadata import entry_points
 from pathlib import Path
@@ -16,6 +17,10 @@ from pathlib import Path
 from fastapi import APIRouter
 
 ENTRY_POINT_GROUP = "e2xgrader.features"
+
+# The name is a URL segment (/api/v1/<name>/, /<name>/, /static/<name>/), so it
+# must be URL-safe: lowercase letters, digits, "-" and "_", starting with a letter.
+NAME_PATTERN = re.compile(r"[a-z][a-z0-9_-]*")
 
 # A feature's pages live at /<name>/, so these names would collide with the
 # service's own paths.
@@ -51,6 +56,14 @@ def load_features() -> dict[str, Feature]:
     features: dict[str, Feature] = {}
     for entry_point in entry_points(group=ENTRY_POINT_GROUP):
         name = entry_point.name
+        if not NAME_PATTERN.fullmatch(name):
+            log.error(
+                "Skipping feature %r from %s: the name is not URL-safe (%s)",
+                name,
+                entry_point.value,
+                NAME_PATTERN.pattern,
+            )
+            continue
         if name in RESERVED_NAMES:
             log.error("Skipping feature %r from %s: the name is reserved", name, entry_point.value)
             continue

@@ -79,6 +79,10 @@ feature that fails to import, or is not a `Feature`, is **logged with its
 traceback and skipped**, so one broken package cannot take down the service
 for the others (the same idea as plugin isolation, teacher D17).
 
+Added after M3a (`fix/harden-feature-loading`): a feature whose name is not
+URL-safe (`^[a-z][a-z0-9_-]*$`) is skipped too, because the name is a URL
+segment in `/api/v1/<name>/`, `/<name>/` and `/static/<name>/`.
+
 `create_app()` takes the features as an argument, so tests pass their own and
 never depend on what is installed.
 

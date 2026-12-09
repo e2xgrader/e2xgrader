@@ -64,6 +64,24 @@ def test_skips_a_target_that_is_not_a_feature(installed, caplog):
     assert "is not a Feature" in caplog.text
 
 
+@pytest.mark.parametrize("name", ["Teacher", "my feature", "a/b", "v1.0", "2nd", "-x"])
+def test_skips_a_name_that_is_not_url_safe(installed, caplog, name):
+    installed(FakeEntryPoint(name, Feature(router=APIRouter())))
+
+    with caplog.at_level(logging.ERROR):
+        assert load_features() == {}
+
+    assert "the name is not URL-safe" in caplog.text
+
+
+@pytest.mark.parametrize("name", ["student_exam", "student-exam", "m2"])
+def test_loads_url_safe_names(installed, name):
+    feature = Feature(router=APIRouter())
+    installed(FakeEntryPoint(name, feature))
+
+    assert load_features() == {name: feature}
+
+
 def test_skips_a_reserved_name(installed, caplog):
     installed(FakeEntryPoint("static", Feature(router=APIRouter())))
 
