@@ -1,11 +1,17 @@
 import logging
 from dataclasses import dataclass
+from pathlib import Path
 
 import pytest
 from fastapi import APIRouter
 
 from e2xgrader_core.service import features
-from e2xgrader_core.service.features import ENTRY_POINT_GROUP, Feature, load_features
+from e2xgrader_core.service.features import (
+    ENTRY_POINT_GROUP,
+    AppBundle,
+    Feature,
+    load_features,
+)
 
 
 @dataclass
@@ -64,6 +70,40 @@ def test_skips_a_target_that_is_not_a_feature(installed, caplog):
     assert "is not a Feature" in caplog.text
 
 
+@pytest.mark.parametrize("name", ["Teacher", "my feature", "a/b", "v1.0", "2nd", "-x"])
+def test_skips_a_name_that_is_not_url_safe(installed, caplog, name):
+    installed(FakeEntryPoint(name, Feature(router=APIRouter())))
+
+    with caplog.at_level(logging.ERROR):
+        assert load_features() == {}
+
+    assert "the name is not URL-safe" in caplog.text
+
+
+@pytest.mark.parametrize("name", ["student_exam", "student-exam", "m2"])
+def test_loads_url_safe_names(installed, name):
+    feature = Feature(router=APIRouter())
+    installed(FakeEntryPoint(name, feature))
+
+    assert load_features() == {name: feature}
+
+
+# An invalid Feature raises while its package is imported, i.e. in entry_point.load(),
+# so load_features() skips it (test_skips_a_feature_that_fails_to_load).
+@pytest.mark.parametrize(
+    ("build", "field"),
+    [
+        (lambda: Feature(router=None), "Feature.router"),
+        (lambda: Feature(router=APIRouter(), app="dist"), "Feature.app"),
+        (lambda: AppBundle(directory="dist", title="App"), "AppBundle.directory"),
+        (lambda: AppBundle(directory=Path("dist"), title=" "), "AppBundle.title"),
+    ],
+)
+def test_invalid_fields_are_rejected_when_the_feature_is_created(build, field):
+    with pytest.raises(TypeError, match=field):
+        build()
+
+
 def test_skips_a_reserved_name(installed, caplog):
     installed(FakeEntryPoint("static", Feature(router=APIRouter())))
 
@@ -73,12 +113,17 @@ def test_skips_a_reserved_name(installed, caplog):
     assert "the name is reserved" in caplog.text
 
 
-def test_skips_a_second_feature_with_the_same_name(installed, caplog):
-    first = Feature(router=APIRouter())
-    second = Feature(router=APIRouter())
-    installed(FakeEntryPoint("demo", first), FakeEntryPoint("demo", second))
+@pytest.mark.parametrize("reverse", [False, True], ids=["a-first", "b-first"])
+def test_the_same_feature_wins_a_duplicate_name_in_any_installation_order(
+    installed, caplog, reverse
+):
+    a = FakeEntryPoint("demo", Feature(router=APIRouter()), value="a_package.service:feature")
+    b = FakeEntryPoint("demo", Feature(router=APIRouter()), value="b_package.service:feature")
+    installed(*([b, a] if reverse else [a, b]))
 
     with caplog.at_level(logging.ERROR):
-        assert load_features() == {"demo": first}
+        assert load_features() == {"demo": a.target}
 
-    assert "the name is taken" in caplog.text
+    assert "b_package.service:feature: the name is taken by a_package.service:feature" in (
+        caplog.text
+    )
