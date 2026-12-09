@@ -64,6 +64,15 @@ def test_skips_a_target_that_is_not_a_feature(installed, caplog):
     assert "is not a Feature" in caplog.text
 
 
+def test_skips_a_reserved_name(installed, caplog):
+    installed(FakeEntryPoint("static", Feature(router=APIRouter())))
+
+    with caplog.at_level(logging.ERROR):
+        assert load_features() == {}
+
+    assert "the name is reserved" in caplog.text
+
+
 def test_skips_a_second_feature_with_the_same_name(installed, caplog):
     first = Feature(router=APIRouter())
     second = Feature(router=APIRouter())
