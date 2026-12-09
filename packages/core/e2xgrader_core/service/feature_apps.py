@@ -67,9 +67,11 @@ def mount_feature_app(app: FastAPI, name: str, bundle: AppBundle, api_prefix: st
         )
         return HTMLResponse(page)
 
-    def redirect_to_shell(request: Request) -> RedirectResponse:
-        root = request.scope.get("root_path", "")
-        return RedirectResponse(f"{root}/{name}/")
+    def redirect_to_shell() -> RedirectResponse:
+        # Relative on purpose: jupyter-server-proxy prepends its prefix to every
+        # Location that starts with "/", which would double the root_path. The
+        # browser resolves "<name>/" against ".../<name>" to ".../<name>/".
+        return RedirectResponse(f"{name}/")
 
     app.add_api_route(f"/{name}/{{path:path}}", shell, methods=["GET"], include_in_schema=False)
     app.add_api_route(f"/{name}", redirect_to_shell, methods=["GET"], include_in_schema=False)

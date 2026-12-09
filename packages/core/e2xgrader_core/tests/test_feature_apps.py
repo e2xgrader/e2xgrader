@@ -46,8 +46,9 @@ def test_shell_on_a_deep_link(bundle_dir):
 def test_feature_root_without_slash_redirects_to_the_shell(bundle_dir):
     response = client_for(bundle_dir).get(f"{PREFIX}/demo", follow_redirects=False)
 
+    # Relative, so jupyter-server-proxy does not prepend its prefix a second time.
     assert response.status_code == 307
-    assert response.headers["location"] == f"{PREFIX}/demo/"
+    assert response.headers["location"] == "demo/"
 
 
 def test_static_files_are_revalidated(bundle_dir):
