@@ -131,7 +131,7 @@ JupyterHub, followed by the proxy name of `core`'s service, `e2xgrader/`
 The exact paths of the shell and the bundle are settled in M2.
 
 - The proxy forwards the **full path** (`absolute_url: True`), and the public
-  prefix is FastAPI's `root_path`. This is the ASGI convention. With a stripped
+  prefix is the ASGI `root_path`, set by uvicorn. This is the ASGI convention. With a stripped
   path, mounted sub-apps such as `StaticFiles` answer 404 (spike finding).
 - Routes and the OpenAPI paths are prefix-free (`/api/v1/...`).
 - The shell injects `window.__APP_CONFIG__`: `baseUrl`, `apiUrl`, and the

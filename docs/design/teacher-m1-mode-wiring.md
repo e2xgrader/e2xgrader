@@ -51,10 +51,10 @@ loader come in M3.
 
 | File | Content |
 |---|---|
-| `e2xgrader_core/service/app.py` | `create_app(features, root_path="") -> FastAPI`: `core`'s router at `/api/v1`, each feature's router at `/api/v1/<name>` |
+| `e2xgrader_core/service/app.py` | `create_app(features) -> FastAPI`: `core`'s router at `/api/v1`, each feature's router at `/api/v1/<name>`. The app does not know its public prefix. |
 | `e2xgrader_core/service/version/router.py` | `GET /version` |
 | `e2xgrader_core/service/features.py` | `Feature` and `load_features()` (§3.2) |
-| `e2xgrader_core/service/__main__.py` | Parses `--uds` and `--root-path`, calls `load_features()` and `create_app()`, runs uvicorn |
+| `e2xgrader_core/service/__main__.py` | Parses `--uds` and `--root-path`, calls `load_features()` and `create_app()`, runs uvicorn with the prefix as its `root_path` (FastAPI's own `root_path` parameter is deprecated) |
 
 New dependencies of `e2xgrader_core`: `fastapi>=0.165`, `uvicorn>=0.56` and
 `jupyter-server-proxy>=4.6`, the versions the spike ran with. `httpx` joins the
