@@ -38,6 +38,10 @@ fields = ["description", "authors", "urls", "keywords"]
 [project.entry-points."jupyterlab.locale"]
 e2xgrader_teacher = "e2xgrader_teacher"
 
+# Adds the teacher API and app to the e2xgrader service (see e2xgrader_core/service/features.py).
+[project.entry-points."e2xgrader.features"]
+teacher = "e2xgrader_teacher.service:feature"
+
 [tool.hatch.build.targets.sdist]
 artifacts = [
     "e2xgrader_teacher/labextension",

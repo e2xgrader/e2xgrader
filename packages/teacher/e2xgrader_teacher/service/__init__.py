@@ -1,0 +1,19 @@
+"""The teacher feature of the e2xgrader service.
+
+Registered through the ``e2xgrader.features`` entry point (see pyproject.toml),
+so the service serves the API at ``/api/v1/teacher/`` and the app at
+``/teacher/``.
+"""
+
+from pathlib import Path
+
+from e2xgrader_core.service.features import AppBundle, Feature
+from fastapi import APIRouter
+
+# Written by teacher-ui's `vite build` (see teacher-ui/vite.config.ts).
+STATIC_DIR = Path(__file__).parent / "static" / "teacher-ui"
+
+feature = Feature(
+    router=APIRouter(),
+    app=AppBundle(directory=STATIC_DIR, title="e2xgrader"),
+)
