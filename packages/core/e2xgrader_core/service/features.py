@@ -80,9 +80,15 @@ def load_features() -> dict[str, Feature]:
 
     A feature that fails to load is logged and skipped, so one broken package
     cannot take down the service for the others.
+
+    Entry points are sorted by name and target, so if two packages register
+    the same name, the same one wins on every machine (installation order
+    differs between machines).
     """
     features: dict[str, Feature] = {}
-    for entry_point in entry_points(group=ENTRY_POINT_GROUP):
+    targets: dict[str, str] = {}  # name -> the entry point target that took it
+    found = entry_points(group=ENTRY_POINT_GROUP)
+    for entry_point in sorted(found, key=lambda ep: (ep.name, ep.value)):
         name = entry_point.name
         if not NAME_PATTERN.fullmatch(name):
             log.error(
@@ -96,7 +102,12 @@ def load_features() -> dict[str, Feature]:
             log.error("Skipping feature %r from %s: the name is reserved", name, entry_point.value)
             continue
         if name in features:
-            log.error("Skipping feature %r from %s: the name is taken", name, entry_point.value)
+            log.error(
+                "Skipping feature %r from %s: the name is taken by %s",
+                name,
+                entry_point.value,
+                targets[name],
+            )
             continue
         try:
             feature = entry_point.load()
@@ -107,4 +118,5 @@ def load_features() -> dict[str, Feature]:
             log.error("Skipping feature %r: %s is not a Feature", name, entry_point.value)
             continue
         features[name] = feature
+        targets[name] = entry_point.value
     return features

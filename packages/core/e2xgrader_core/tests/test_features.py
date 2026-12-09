@@ -113,12 +113,17 @@ def test_skips_a_reserved_name(installed, caplog):
     assert "the name is reserved" in caplog.text
 
 
-def test_skips_a_second_feature_with_the_same_name(installed, caplog):
-    first = Feature(router=APIRouter())
-    second = Feature(router=APIRouter())
-    installed(FakeEntryPoint("demo", first), FakeEntryPoint("demo", second))
+@pytest.mark.parametrize("reverse", [False, True], ids=["a-first", "b-first"])
+def test_the_same_feature_wins_a_duplicate_name_in_any_installation_order(
+    installed, caplog, reverse
+):
+    a = FakeEntryPoint("demo", Feature(router=APIRouter()), value="a_package.service:feature")
+    b = FakeEntryPoint("demo", Feature(router=APIRouter()), value="b_package.service:feature")
+    installed(*([b, a] if reverse else [a, b]))
 
     with caplog.at_level(logging.ERROR):
-        assert load_features() == {"demo": first}
+        assert load_features() == {"demo": a.target}
 
-    assert "the name is taken" in caplog.text
+    assert "b_package.service:feature: the name is taken by a_package.service:feature" in (
+        caplog.text
+    )

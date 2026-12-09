@@ -86,7 +86,10 @@ segment in `/api/v1/<name>/`, `/<name>/` and `/static/<name>/`. `Feature` and
 `APIRouter`, `app` an `AppBundle` or `None`, `directory` a `Path`, `title` a
 non-empty string). An invalid feature therefore fails while its package is
 imported and is skipped like any other failing load, instead of crashing
-`create_app()` for all features.
+`create_app()` for all features. Entry points are sorted by name and target
+(`pkg.module:feature`): if two packages register the same name, the first in
+that order wins on every machine, and the other is logged with the winner's
+target.
 
 `create_app()` takes the features as an argument, so tests pass their own and
 never depend on what is installed.
