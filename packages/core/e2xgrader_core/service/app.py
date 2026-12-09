@@ -17,6 +17,7 @@ from .. import __version__
 from .exception_handlers import add_exception_handlers
 from .feature_apps import mount_feature_app
 from .features import Feature
+from .problems import PROBLEM_RESPONSES, use_problem_media_type
 from .version.router import router as version_router
 
 API_PREFIX = "/api/v1"
@@ -30,8 +31,10 @@ def create_app(features: Mapping[str, Feature]) -> FastAPI:
     """
     app = FastAPI(title="e2xgrader", version=__version__)
     add_exception_handlers(app)
+    use_problem_media_type(app)
 
-    api = APIRouter(prefix=API_PREFIX)
+    # Router-level responses reach every route included below, features too.
+    api = APIRouter(prefix=API_PREFIX, responses=PROBLEM_RESPONSES)
     api.include_router(version_router)
     for name, feature in features.items():
         api.include_router(feature.router, prefix=f"/{name}")

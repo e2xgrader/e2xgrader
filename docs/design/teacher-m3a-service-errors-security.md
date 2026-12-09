@@ -102,6 +102,12 @@ The `/api/v1` router declares them for every route:
 Routes can still declare a specific status (e.g. `404`) where it helps the
 reader of the docs.
 
+**Media type:** FastAPI always lists a response model under the route's media
+type, `application/json`, while the service sends `application/problem+json`.
+A small override of `app.openapi()` moves every error response (`4xx`, `5xx`,
+`default`) to `application/problem+json`, so the document matches what is
+sent (decided while implementing).
+
 ### 2.3 XSRF
 
 jupyter-server-proxy does not check XSRF ("defer to proxied apps"), so the
@@ -131,7 +137,7 @@ every response of the service (unless a response sets its own CSP).
 | File | Content |
 |---|---|
 | `e2xgrader_core/errors.py` | `APIError`, `NotFound`, `Forbidden`, `Conflict`; no FastAPI import, so backends can raise them |
-| `service/problems.py` | `Problem`, `ValidationProblem` (Pydantic) and `PROBLEM_RESPONSES` for the router |
+| `service/problems.py` | `Problem`, `ValidationProblem` (Pydantic), `PROBLEM_RESPONSES` for the router, `use_problem_media_type(app)` for the media type |
 | `service/exception_handlers.py` | `add_exception_handlers(app)`: the four rows of §2.1 |
 | `service/security.py` | `check_xsrf` (dependency) and `add_frame_ancestors(app)` (middleware) |
 | `service/app.py` | the `/api/v1` router gets `dependencies=[Depends(check_xsrf)]` and `responses=PROBLEM_RESPONSES`; `create_app` adds the handlers and the middleware |
