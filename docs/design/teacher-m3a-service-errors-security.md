@@ -130,6 +130,10 @@ Jupyter sends `Content-Security-Policy: frame-ancestors 'self'` with its own
 pages, but proxied responses do not get it. A middleware sets this header on
 every response of the service (unless a response sets its own CSP).
 
+**Exception:** the generic 500 for an unexpected error. Starlette builds it in
+`ServerErrorMiddleware`, outside all user middleware, so it has no CSP. It is
+a small JSON body with nothing to frame (decided while implementing).
+
 ## 3. Implementation
 
 ### 3.1 `core`

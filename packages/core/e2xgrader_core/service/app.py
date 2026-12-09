@@ -18,7 +18,7 @@ from .exception_handlers import add_exception_handlers
 from .feature_apps import mount_feature_app
 from .features import Feature
 from .problems import PROBLEM_RESPONSES, use_problem_media_type
-from .security import check_xsrf
+from .security import add_frame_ancestors, check_xsrf
 from .version.router import router as version_router
 
 API_PREFIX = "/api/v1"
@@ -32,6 +32,7 @@ def create_app(features: Mapping[str, Feature]) -> FastAPI:
     """
     app = FastAPI(title="e2xgrader", version=__version__)
     add_exception_handlers(app)
+    add_frame_ancestors(app)
     use_problem_media_type(app)
 
     # Router-level responses and dependencies reach every route included below,
