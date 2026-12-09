@@ -9,7 +9,8 @@
       "@/*": ["./src/*"],
       "@api": ["./src/api"],
       "@api/*": ["./src/api/*"],
-      "@components/*": ["./src/components/*"]
+      "@components/*": ["./src/components/*"],
+      "@hooks/*": ["./src/hooks/*"]
     }
   }
 }

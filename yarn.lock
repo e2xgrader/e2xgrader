@@ -1973,6 +1973,7 @@ __metadata:
   dependencies:
     "@eslint/js": ^10.0.1
     "@tailwindcss/vite": ^4.3.5
+    "@tanstack/react-query": ^5.108.7
     "@types/node": ^24.19.4
     "@types/react": ^19.3.3
     "@types/react-dom": ^19.3.0
@@ -4689,6 +4690,28 @@ __metadata:
   peerDependencies:
     vite: ^5.2.0 || ^6 || ^7 || ^8
   checksum: 42b1a3ad3c5c0907d723ef92f5ddb0acc8e48e1ad077110b401af1e19eb87b61abe948e48b8b99d6e5a80d73a7c3e975214aa5a9fab38941a9acc0ea127c949b
+  languageName: node
+  linkType: hard
+
+"@tanstack/query-core@npm:5.108.7":
+  version: 5.108.7
+  resolution: "@tanstack/query-core@npm:5.108.7"
+  checksum: 99bf3eba4cce01fc876b650844efeadd5a007c163bce326ad3ac33ae9a30f4dd4f554c33fe4528586e851c36e29ef5159aeb5fe9c17bf266bf653dc2ef2c8175
+  languageName: node
+  linkType: hard
+
+"@tanstack/react-query@npm:^5.108.7":
+  version: 5.108.7
+  resolution: "@tanstack/react-query@npm:5.108.7"
+  dependencies:
+    "@tanstack/query-core": 5.108.7
+  peerDependencies:
+    "@types/react": ^18 || ^19
+    react: ^18 || ^19
+  peerDependenciesMeta:
+    "@types/react":
+      optional: true
+  checksum: b1d1badeea96a74f30e866f780a063422bea44767cd7bd41fd67610a16a8b81751eca73f5a604767712b66670408fb35994507ff1ab69e19acded91d479e1e08
   languageName: node
   linkType: hard
 
