@@ -139,7 +139,7 @@ every response of the service (unless a response sets its own CSP).
 | `e2xgrader_core/errors.py` | `APIError`, `NotFound`, `Forbidden`, `Conflict`; no FastAPI import, so backends can raise them |
 | `service/problems.py` | `Problem`, `ValidationProblem` (Pydantic), `PROBLEM_RESPONSES` for the router, `use_problem_media_type(app)` for the media type |
 | `service/exception_handlers.py` | `add_exception_handlers(app)`: the four rows of §2.1 |
-| `service/security.py` | `check_xsrf` (dependency) and `add_frame_ancestors(app)` (middleware) |
+| `service/security.py` | `check_xsrf` (dependency) with its error `XsrfTokenInvalid`, and `add_frame_ancestors(app)` (middleware) |
 | `service/app.py` | the `/api/v1` router gets `dependencies=[Depends(check_xsrf)]` and `responses=PROBLEM_RESPONSES`; `create_app` adds the handlers and the middleware |
 
 Notes:

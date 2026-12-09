@@ -60,7 +60,12 @@ def client() -> TestClient:
         raise RuntimeError("internal secret")
 
     # raise_server_exceptions=False: the client gets the 500 response, as a browser would.
-    return TestClient(create_app({"demo": Feature(router=router)}), raise_server_exceptions=False)
+    # Authorization: exempt from the XSRF check, which test_xsrf.py covers.
+    return TestClient(
+        create_app({"demo": Feature(router=router)}),
+        raise_server_exceptions=False,
+        headers={"Authorization": "token test"},
+    )
 
 
 def assert_problem(response, type_uri: str, status: int, title: str, detail: str) -> dict:

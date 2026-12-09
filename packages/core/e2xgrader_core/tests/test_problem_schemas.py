@@ -59,7 +59,8 @@ def test_document_is_stable_across_calls(app):
 
 
 def test_sent_problems_match_the_documented_models(app):
-    client = TestClient(app)
+    # Authorization: exempt from the XSRF check, which test_xsrf.py covers.
+    client = TestClient(app, headers={"Authorization": "token test"})
 
     invalid = client.post("/api/v1/demo/items", json={})
     missing = client.get("/api/v1/demo/missing")
