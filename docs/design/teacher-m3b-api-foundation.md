@@ -134,12 +134,14 @@ be merged unnoticed.
 
 ### 3.4 `teacher-ui`: API layer (`frontend.md` §5–6)
 
-- `src/lib/http.ts`: `urlJoin`, `getCookie`.
+- `src/api/http.ts`: `urlJoin`, `getCookie`.
 - `src/api/client.ts`: `requests.get/post/…`, `ApiError` with the problem
   attached, `X-CSRFToken` from the `_xsrf` cookie.
 - **Session expiry:** requests use `redirect: "manual"`. Jupyter answers an
-  expired session with a redirect to its login page, which then arrives as an
-  `opaqueredirect` response; `client.ts` throws `SessionExpiredError`.
+  expired session itself, never with a problem: a `GET` is redirected to its
+  login page, which arrives as an `opaqueredirect` response; other methods get
+  a 401/403 HTML page. `client.ts` throws `SessionExpiredError` for both. The
+  service's own 401/403 responses are problems and stay `ApiError`s.
 - `src/api/types.ts`, `src/api/context.ts` (`contextAPI.fetchContext`).
 - **TanStack Query:** `src/queryClient.ts`; no retries for
   `SessionExpiredError` and 4xx problems. `src/hooks/context/` with
