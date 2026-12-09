@@ -70,18 +70,25 @@ So no resource carries an `actions` tree just to repeat the global flag.
 
 ## 3. Implementation
 
-### 3.1 `core`: contract and nbgrader backend
+### 3.1 `core`: the nbgrader backend
+
+**No contract layer yet** (decided in M3b, changes D13). A backend contract
+(Protocols plus our own domain models) only pays off with a second
+implementation. Replacing the whole server side does not need one: the
+OpenAPI document already is that contract. So nbgrader access is **contained
+in one module** instead:
 
 | File | Content |
 |---|---|
-| `contract/models.py` | `Course(id, title, writable)`, `BackendInfo(name, version)`: our vocabulary, Pydantic |
-| `contract/backend.py` | `CourseBackend` Protocol: `course() -> Course`, `info() -> BackendInfo` |
-| `backends/nbgrader/__init__.py` | `NbgraderBackend`: reads `nbgrader_config.py` from the working directory (as in the spike); the only package that imports nbgrader |
-| `errors.py` | `CourseNotConfigured` (503, `urn:e2xgrader:course-not-configured`) |
+| `service/backend.py` | `NbgraderBackend` with `course()` and `info()`; the models it returns, `Course(id, title, writable)` and `BackendInfo(name, version)`, which the API uses directly; reads `nbgrader_config.py` from the working directory (as in the spike). The only module of the service that imports nbgrader. |
+| `errors.py` | `CourseNotConfigured(hint)` (503, `urn:e2xgrader:course-not-configured`); the backend supplies the hint, so `errors.py` knows nothing about nbgrader |
 
-- **No backend selection yet** (deviation from D13, decided in M3b): the
-  service imports `NbgraderBackend` directly. The entry point group and a
-  setting come with a second backend.
+- Containing nbgrader still gives one place for upgrades, nbgrader's quirks
+  and turning its failures into our errors. Routes get the backend through a
+  FastAPI dependency, so tests use a fake.
+- **The contract comes with a second implementation**, e.g. when the e2x
+  exchange service replaces nbgrader's exchange (student mode). There is no
+  backend selection (entry points, setting) until then either.
 - **Created lazily, once:** the backend is created on the first request that
   needs it, not at start-up. A broken `nbgrader_config.py` then gives problem
   responses, and the service (with `version`) still starts.
@@ -90,12 +97,12 @@ So no resource carries an `actions` tree just to repeat the global flag.
 
 ### 3.2 `core`: the `context` resource
 
-`service/context/` with `router.py` and `schemas.py`
-(`ContextResponse`, `CourseResponse`, `VersionsResponse`). The mapping from
-the contract is three lines in the router, so there is no `assembler.py` yet.
-`service/common/dependencies.py` has `get_backend` and the alias
-`BackendDep = Annotated[CourseBackend, Depends(get_backend)]`; tests replace
-the backend through `app.dependency_overrides`.
+`service/context/` with `router.py` and `schemas.py`. `ContextResponse`
+embeds the backend's `Course` and `BackendInfo` directly (no second set of
+models, no `assembler.py`). `service/backend.py` also has `get_backend` (the
+lazily created, cached `NbgraderBackend`) and the alias
+`BackendDep = Annotated[NbgraderBackend, Depends(get_backend)]`; tests
+replace the backend through `app.dependency_overrides`.
 
 ### 3.3 OpenAPI export and generated types
 
@@ -180,7 +187,7 @@ It starts a real service process (about 1–2 s), so it is marked
 
 1. This design note; teacher-mode D5, D13 and §4.2, and student-mode's
    `context` row updated.
-2. `core`: contract and `NbgraderBackend`, with tests.
+2. `core`: `NbgraderBackend` (no contract layer, §3.1), with tests.
 3. `core`: `context` endpoint, with tests.
 4. `core`: OpenAPI export, with tests.
 5. `core`: integration test through the proxy.
@@ -195,8 +202,8 @@ It starts a real service process (about 1–2 s), so it is marked
 
 - **`actions` only where state matters** (§2.2), not on every resource:
   changes D5.
-- **No backend selection yet** (§3.1): deviation from D13 until a second
-  backend exists.
+- **No contract layer and no backend selection yet** (§3.1): nbgrader access
+  is contained in one module; D13 changed.
 - **503 for a missing course id** (§2.1): the service works, but has nothing
   to serve until the course is configured.
 - **Backend info in `versions`** as `{name, version}` instead of a fixed
