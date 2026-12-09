@@ -55,6 +55,8 @@ class ListFilesHandler(E2xApiHandler):
 
 
 class SharedMaterialsApp(NbGrader, BaseApp):
+    # Old Tornado routes live under e2xgrader-legacy/ until the service replaces
+    # them; e2xgrader/ belongs to the service (docs/design/teacher-m1-mode-wiring.md).
     shared_paths = List(
         trait=Unicode(),
         default_value=[],
@@ -68,7 +70,7 @@ class SharedMaterialsApp(NbGrader, BaseApp):
     def get_static_handlers(self):
         return [
             (
-                f"e2xgrader/static/shared-materials/{idx}/(.*)",
+                f"e2xgrader-legacy/static/shared-materials/{idx}/(.*)",
                 web.StaticFileHandler,
                 dict(path=path, default_filename=INDEX_HTML),
             )
@@ -82,5 +84,6 @@ class SharedMaterialsApp(NbGrader, BaseApp):
             dict(e2xhelp_shared_dirs={str(idx): path for idx, path in enumerate(self.shared_paths)})
         )
         self.add_handlers(
-            self.get_static_handlers() + [(r"e2xgrader/api/shared-materials", ListFilesHandler)]
+            self.get_static_handlers()
+            + [(r"e2xgrader-legacy/api/shared-materials", ListFilesHandler)]
         )

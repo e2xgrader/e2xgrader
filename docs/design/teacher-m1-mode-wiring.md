@@ -102,6 +102,16 @@ Settings, as validated by the spike:
 | `timeout` | `30` | Seconds to wait for the process to start |
 | `launcher_entry` | `{"enabled": False}` | Modes add their own commands (teacher-mode §3.4) |
 
+**Name collision with `core`'s old routes.** The proxy claims
+`{base_url}e2xgrader/(.*)`; jupyter-server-proxy 4.6.1 registers exactly that,
+plus the bare name, which adds the slash. `core`'s old Tornado routes already
+use this prefix: `e2xgrader/api/course-info`, `e2xgrader/api/shared-materials`
+and `e2xgrader/static/shared-materials/<n>/…`. Which handler answers would
+depend on load order. They move to **`e2xgrader-legacy/`**, otherwise
+unchanged, until the service replaces them: shared materials as a student
+feature, course info by `context` (M3). In the frontend only
+`SharedMaterialsAPI.ts` uses them.
+
 ### 3.4 Switching off nbgrader's server extensions
 
 A new file, `packages/core/jupyter-config/server-config/nbgrader_disabled_by_e2xgrader.json`.
@@ -166,9 +176,10 @@ workflow, with `teacher` and with `student` installed.
 1. This design note.
 2. Dependencies and the service with the version endpoint, with tests.
 3. Feature loading, with tests.
-4. Proxy entry point, with tests.
-5. Config file that switches off nbgrader's server extensions, with its test.
-6. nbgrader's labextension plugins disabled in `core`, removed from `student`.
+4. `core`'s old Tornado routes moved to `e2xgrader-legacy/` (§3.3).
+5. Proxy entry point, with tests.
+6. Config file that switches off nbgrader's server extensions, with its test.
+7. nbgrader's labextension plugins disabled in `core`, removed from `student`.
 
 ## 4. To review
 
