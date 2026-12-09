@@ -92,7 +92,7 @@ errors, XSRF check, `actions` on every resource. `context` is `core`'s endpoint
 
 | Endpoint | Purpose |
 |---|---|
-| `GET /context` | Course (`id`, `title`), `actions` |
+| `GET /context` | Course (`id`, `title`, `writable`), versions; core's endpoint, defined in [`teacher-m3b-api-foundation.md`](teacher-m3b-api-foundation.md) §2.1 (no `actions`, see §2.2 there) |
 | `GET /assignments` | Per assignment: `id`, `duedate`, `late_submissions` (`allowed` / `blocked`), `after_submit` (`confirm` / `exit_screen`), `state` (`released` / `fetched`), notebook paths, latest submission, `actions` (`fetch`, `submit`, `fetchFeedback`) |
 | `POST /assignments/{id}/fetch` | First fetch. `409` if the assignment is already in the workspace (S12) |
 | `GET /assignments/{id}/submissions` | History: `id`, `timestamp`, `late`, receipt, `feedback` (`none` / `available` / `fetched`), feedback paths |
