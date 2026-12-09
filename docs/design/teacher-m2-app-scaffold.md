@@ -39,7 +39,7 @@ No new JSON endpoint. The service gets **page routes** for features with a UI
 | URL | What |
 |---|---|
 | `…/e2xgrader/<feature>/` and everything below | The HTML shell (catch-all, so `BrowserRouter` deep links work) |
-| `…/e2xgrader/<feature>` | Redirect to `…/e2xgrader/<feature>/` |
+| `…/e2xgrader/<feature>` | Redirect to `…/e2xgrader/<feature>/`, with the relative `Location: <feature>/` (see below) |
 | `…/e2xgrader/static/<feature>/…` | The Vite bundle |
 
 For teacher this is `…/e2xgrader/teacher/` and `…/e2xgrader/static/teacher/`.
@@ -57,6 +57,11 @@ window.__APP_CONFIG__ = {
 (`/user/<name>/e2xgrader` on a hub), so the app is still built without knowing
 where it is deployed. The JupyterLab URLs the app will link to (teacher-mode
 §3.2) are added when the first link needs them.
+
+**Redirects must be relative.** With `absolute_url: False`, jupyter-server-proxy
+prepends its prefix to every redirect `Location` that starts with `/`. A
+redirect to `<root_path>/<feature>/` therefore came out as
+`/e2xgrader/e2xgrader/<feature>/` (found in the manual test).
 
 ## 3. Implementation
 
@@ -117,6 +122,10 @@ A new project at `packages/teacher/teacher-ui/`, set up along the
 - **The repo's Prettier style** (single quotes, no trailing commas) instead of
   Prettier defaults: one style in the whole repository, checked by the root
   `prettier:check`.
+- **No `eslint-plugin-react-refresh`:** its rule only matters for hot reload
+  with Vite's dev server, which is not used (§3.5).
+- **Path aliases** only `@` and `@components` for now; `@api`, `@hooks` and
+  `@domain` come with their folders.
 
 ### 3.4 Workspace, versions, build and CI
 
@@ -163,14 +172,15 @@ A new plugin in `packages/teacher/src`:
 - **JupyterLab tab:** a `MainAreaWidget` with JupyterLab's `IFrame` widget,
   tracked so that a second *Open* activates the existing tab. The `IFrame`
   sandbox allows `allow-scripts`, `allow-same-origin` (cookies for login and
-  XSRF), `allow-forms`, `allow-downloads` (exports, M7) and `allow-popups`
-  (links opened in a new tab). This is the same approach as nbgrader's
+  XSRF), `allow-forms`, `allow-downloads` (exports, M7), `allow-popups`
+  (links opened in a new tab) and `popups-to-escape-sandbox` (such tabs are
+  not sandboxed themselves). This is the same approach as nbgrader's
   `FormgraderWidget`.
 - **URL:** `URLExt.join(PageConfig.getBaseUrl(), 'e2xgrader/teacher/')`. The
   path is the contract from §2: proxy name plus feature name.
-- **Launcher card** (category *e2xgrader*) and the **main menu** *e2xgrader*,
-  defined in the plugin's settings schema (`jupyter.lab.menus`), as student
-  does for its menu.
+- **Launcher card** (category *e2xgrader*, placeholder icon) and the **main
+  menu** *e2xgrader*, defined in the plugin's settings schema
+  (`schema/app.json`, `jupyter.lab.menus`).
 
 ### 3.7 Tests
 
