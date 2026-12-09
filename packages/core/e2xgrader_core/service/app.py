@@ -14,6 +14,7 @@ from collections.abc import Mapping
 from fastapi import APIRouter, FastAPI
 
 from .. import __version__
+from .exception_handlers import add_exception_handlers
 from .feature_apps import mount_feature_app
 from .features import Feature
 from .version.router import router as version_router
@@ -28,6 +29,7 @@ def create_app(features: Mapping[str, Feature]) -> FastAPI:
     never depend on what is installed.
     """
     app = FastAPI(title="e2xgrader", version=__version__)
+    add_exception_handlers(app)
 
     api = APIRouter(prefix=API_PREFIX)
     api.include_router(version_router)

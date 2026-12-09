@@ -30,8 +30,9 @@ scripts that call the API.
    in Jupyter's log).
 2. **Writes need the XSRF token.** A `POST`, `PUT`, `PATCH` or `DELETE` from
    the browser must send Jupyter's `_xsrf` cookie value in the `X-XSRFToken`
-   (or `X-CSRFToken`) header. Without it the answer is a 403 problem: *The
-   request has no valid XSRF token. Reload the page and try again.*
+   (or `X-CSRFToken`) header. Without it the answer is a 403 problem
+   `urn:e2xgrader:xsrf-token-invalid`: *The request has no valid XSRF token.
+   Reload the page and try again.*
 3. **Scripts** that send `Authorization: token <token>` need no XSRF token,
    as in Jupyter.
 4. **Framing:** the app opens in a JupyterLab tab as before (same origin).
@@ -43,10 +44,11 @@ scripts that call the API.
 
 ```json
 {
-  "type": "about:blank",
-  "title": "Not found",
+  "type": "urn:e2xgrader:assignment-not-found",
+  "title": "Assignment not found",
   "status": 404,
-  "detail": "There is no assignment \"ps1\"."
+  "detail": "There is no assignment 'ps1'.",
+  "assignment_id": "ps1"
 }
 ```
 
@@ -54,7 +56,7 @@ A 422 adds the invalid fields:
 
 ```json
 {
-  "type": "about:blank",
+  "type": "urn:e2xgrader:invalid-request",
   "title": "Invalid request",
   "status": 422,
   "detail": "The request contains invalid values.",
@@ -64,18 +66,28 @@ A 422 adds the invalid fields:
 }
 ```
 
-| Source | Status | `detail` |
-|---|---|---|
-| `APIError` subclass raised by a backend or route | the class's status | the message it was raised with |
-| FastAPI/Starlette `HTTPException` (unknown URL, method not allowed) | its status | its `detail` |
-| `RequestValidationError` | 422 | *The request contains invalid values.*, plus `errors` |
-| Any other exception | 500 | *Something went wrong on the server. The details are in the Jupyter log.* |
+| Source | `type` | Status | `detail` |
+|---|---|---|---|
+| Specific `APIError` subclass raised by a backend or route | its own, e.g. `urn:e2xgrader:assignment-not-found` | the class's status | built by its constructor |
+| FastAPI/Starlette `HTTPException` (unknown URL, method not allowed) | `about:blank` | its status | its `detail` |
+| `RequestValidationError` | `urn:e2xgrader:invalid-request` | 422 | *The request contains invalid values.*, plus `errors` |
+| Any other exception | `urn:e2xgrader:internal-error` | 500 | *Something went wrong on the server. The details are in the Jupyter log.* |
 
-**Error classes** (framework-free, in `e2xgrader_core/errors.py`): `APIError`
-(500), `NotFound` (404), `Forbidden` (403), `Conflict` (409). Further classes
-come with the first code that raises them. Keyword arguments become extra
-members of the problem (RFC 9457 extensions); they cannot replace the four
-standard members.
+**Error classes** (framework-free, in `e2xgrader_core/errors.py`), as in
+e2x-course-hub:
+
+- Every error that code raises is a **specific class** with its own `type_uri`
+  (`urn:e2xgrader:<kebab-name>`), a `title`, and a constructor that takes the
+  ids and builds the `detail` (e.g. `AssignmentNotFound(assignment_id)`). The
+  app tells problems apart by `type`, never by `detail`.
+- `NotFound` (404), `Forbidden` (403) and `Conflict` (409) are **bases** that
+  set the status. On their own they are `about:blank` problems, whose title is
+  the HTTP status phrase (RFC 9457 §4.2.1). `APIError` itself is
+  `urn:e2xgrader:internal-error` (500).
+- Specific classes come with the first code that raises them: the XSRF error
+  in commit 4, backend errors from M3b on.
+- Keyword arguments become extension members of the problem (RFC 9457 §3.2,
+  defined by the problem type); they cannot replace the four standard members.
 
 ### 2.2 In the OpenAPI document
 
