@@ -3,6 +3,7 @@ import json
 import pytest
 from fastapi import APIRouter
 
+from e2xgrader_core.service.app import API_VERSION
 from e2xgrader_core.service.export_openapi import export_openapi, main, parse_feature
 from e2xgrader_core.service.features import Feature
 
@@ -41,6 +42,14 @@ def test_output_is_stable():
     )
     assert first == second
     assert first == sorted_and_indented + "\n"
+
+
+def test_document_version_is_the_api_version():
+    # Not the package version: that differs between environments ("dev"
+    # without _version.py) and releases, and would break check:api-types.
+    info = json.loads(export_openapi({}))["info"]
+
+    assert info["version"] == API_VERSION
 
 
 def test_main_writes_the_output_file(tmp_path):
