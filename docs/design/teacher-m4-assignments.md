@@ -127,9 +127,12 @@ through a FastAPI dependency) and holds:
   `actions.py` (the rules from §2.1), `router.py`.
 - The feature's router includes it; `openapi.json` and `schema.d.ts` are
   regenerated.
-- **Python tests for teacher:** the package has none yet. It gets a `test`
-  extra, the root `dev` group lists `e2xgrader_teacher[test]`
-  (CONTRIBUTING §6.3), and the CI step that installs teacher runs them.
+- **Python tests for teacher:** the package has none yet. They go in
+  `e2xgrader_teacher/tests/` and use the tools the `dev` group already
+  installs (`e2xgrader_core[test]`); teacher gets no `test` extra. Listing
+  teacher in the `dev` group would install it into student setups too, and
+  modes are never installed together (found while implementing). CI's
+  `python` job runs them on every Python version, after installing teacher.
 
 ### 3.3 `teacher-ui`
 

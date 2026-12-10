@@ -63,9 +63,15 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
 
-      # Only core has Python tests (see CONTRIBUTING.md). SKIP_JUPYTER_BUILDER:
-      # the Python tests do not need the labextension, so no Node.js build.
+      # Core and teacher have Python tests (see CONTRIBUTING.md). Each runs in
+      # its own setup, as with `jlpm dev`: modes are never installed together.
+      # SKIP_JUPYTER_BUILDER: the Python tests do not need the labextensions,
+      # so no Node.js build.
       - name: Install core with test tools
         run: SKIP_JUPYTER_BUILDER=1 uv sync --locked --package e2xgrader_core --group dev
-      - name: Test (pytest)
+      - name: Test core (pytest)
         run: uv run --no-sync pytest packages/core
+      - name: Install teacher with test tools
+        run: SKIP_JUPYTER_BUILDER=1 uv sync --locked --package e2xgrader_teacher --group dev
+      - name: Test teacher (pytest)
+        run: uv run --no-sync pytest packages/teacher
