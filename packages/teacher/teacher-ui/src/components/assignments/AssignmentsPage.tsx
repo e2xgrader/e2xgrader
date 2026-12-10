@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { Assignment, AssignmentCreate } from '@api/types';
+import type { Assignment, AssignmentCreate, JobSummary } from '@api/types';
 import { Alert } from '@components/ui/Alert';
 import { Button } from '@components/ui/Button';
 import { assignmentCollectionActionText } from '@domain/assignments';
@@ -16,6 +16,7 @@ import { AssignmentTable } from './AssignmentTable';
 import { CreateAssignmentDialog } from './CreateAssignmentDialog';
 import { DeleteAssignmentDialog } from './DeleteAssignmentDialog';
 import { EditDuedateDialog } from './EditDuedateDialog';
+import { JobLogDialog } from './JobLogDialog';
 
 // The start page for now (docs/design/teacher-m4-assignments.md §1): the
 // layout is provisional until it has been tried with users.
@@ -25,6 +26,7 @@ export function AssignmentsPage() {
   const [creating, setCreating] = useState(false);
   const [editing, setEditing] = useState<Assignment | null>(null);
   const [deleting, setDeleting] = useState<Assignment | null>(null);
+  const [showingLog, setShowingLog] = useState<JobSummary | null>(null);
   const createText = assignmentCollectionActionText.create;
 
   const openCreate = () => {
@@ -61,7 +63,11 @@ export function AssignmentsPage() {
 
       <div className="px-10 py-8 max-w-5xl">
         <div className="bg-white border border-gray-200 rounded-xl p-6">
-          <AssignmentList onEditDuedate={setEditing} onDelete={setDeleting} />
+          <AssignmentList
+            onShowLog={setShowingLog}
+            onEditDuedate={setEditing}
+            onDelete={setDeleting}
+          />
         </div>
       </div>
 
@@ -73,14 +79,17 @@ export function AssignmentsPage() {
         assignment={deleting}
         onClose={() => setDeleting(null)}
       />
+      <JobLogDialog job={showingLog} onClose={() => setShowingLog(null)} />
     </div>
   );
 }
 
 function AssignmentList({
+  onShowLog,
   onEditDuedate,
   onDelete
 }: {
+  onShowLog: (job: JobSummary) => void;
   onEditDuedate: (assignment: Assignment) => void;
   onDelete: (assignment: Assignment) => void;
 }) {
@@ -120,6 +129,7 @@ function AssignmentList({
         writable={context?.course.writable ?? false}
         starting={generate.isPending ? generate.variables : undefined}
         onGenerate={assignment => generate.mutate(assignment.name)}
+        onShowLog={onShowLog}
         onEditDuedate={onEditDuedate}
         onDelete={onDelete}
       />

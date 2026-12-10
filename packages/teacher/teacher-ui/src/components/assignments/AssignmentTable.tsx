@@ -6,7 +6,12 @@ import {
   assignmentStatusLabels,
   generatedText
 } from '@domain/assignments';
-import { isJobActive, jobActiveRule, jobStateText } from '@domain/jobs';
+import {
+  isJobActive,
+  jobActiveRule,
+  jobLogText,
+  jobStateText
+} from '@domain/jobs';
 import { formatDuedate } from '@/lib/dates';
 
 const statusClasses: Record<AssignmentStatus, string> = {
@@ -23,6 +28,7 @@ interface Props {
   /** The assignment whose generate request is on its way, if any. */
   starting?: string;
   onGenerate: (assignment: Assignment) => void;
+  onShowLog: (job: JobSummary) => void;
   onEditDuedate: (assignment: Assignment) => void;
   onDelete: (assignment: Assignment) => void;
 }
@@ -37,6 +43,7 @@ export function AssignmentTable({
   writable,
   starting,
   onGenerate,
+  onShowLog,
   onEditDuedate,
   onDelete
 }: Props) {
@@ -81,7 +88,11 @@ export function AssignmentTable({
                 </span>
               </td>
               <td className="border-t border-gray-200 px-3 py-2.5 text-sm">
-                <StudentVersion assignment={assignment} job={generateJob} />
+                <StudentVersion
+                  assignment={assignment}
+                  job={generateJob}
+                  onShowLog={onShowLog}
+                />
               </td>
               <td className="border-t border-gray-200 px-3 py-2.5 text-sm text-right text-gray-700">
                 {assignment.num_submissions}
@@ -141,10 +152,12 @@ export function AssignmentTable({
 // The latest generate job if there is one, else what is on disk.
 function StudentVersion({
   assignment,
-  job
+  job,
+  onShowLog
 }: {
   assignment: Assignment;
   job: JobSummary | undefined;
+  onShowLog: (job: JobSummary) => void;
 }) {
   if (!job) {
     return (
@@ -159,5 +172,20 @@ function StudentVersion({
       : isJobActive(job)
         ? 'text-gray-500 italic'
         : 'text-gray-700';
-  return <span className={colour}>{jobStateText.generate[job.status]}</span>;
+  return (
+    <span className="whitespace-nowrap">
+      <span className={colour}>{jobStateText.generate[job.status]}</span>
+      {!isJobActive(job) && (
+        <Button
+          variant="secondary"
+          size="compact"
+          className="ml-2"
+          title={jobLogText.description}
+          onClick={() => onShowLog(job)}
+        >
+          {jobLogText.label}
+        </Button>
+      )}
+    </span>
+  );
 }

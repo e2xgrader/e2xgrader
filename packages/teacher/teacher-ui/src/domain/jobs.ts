@@ -10,6 +10,12 @@ export const jobStateText = {
   }
 } satisfies Record<JobAction, Record<JobStatus, string>>;
 
+// On a finished job: opens what nbgrader logged.
+export const jobLogText = {
+  label: 'Show log',
+  description: 'Show what the last run logged, and its error if it failed.'
+};
+
 // Tooltip of an action's button while its job is queued or running.
 export const jobActiveRule = 'Already queued or running.';
 
