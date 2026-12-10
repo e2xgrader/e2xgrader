@@ -5,11 +5,25 @@ import statistics
 from nbgrader.api import MissingEntry
 from nbgrader.apps.api import NbGraderAPI
 from nbgrader.converters import GenerateFeedback
+from nbgrader.coursedir import CourseDirectory
 from nbgrader.utils import as_timezone, capture_log, temp_attrs, to_numeric_tz
 from traitlets.config import Config
 
 
 class E2XGraderAPI(NbGraderAPI):
+    @property
+    def course_directory(self) -> CourseDirectory:
+        """Get the CourseDirectory instance for the current course."""
+        assert isinstance(self.coursedir, CourseDirectory)
+        return self.coursedir
+
+    @staticmethod
+    def _match_grade_cell(grades, name):
+        """Key of the grade cell named `name`, else the first one containing it, else None."""
+        if name in grades:
+            return name
+        return next((key for key in grades if name in key), None)
+
     def generate_feedback(self, assignment_id, student_id=None, force=True, hide_cells=False):
         """Run ``nbgrader generate_feedback`` for a particular assignment and student.
         Arguments
@@ -37,13 +51,13 @@ class E2XGraderAPI(NbGraderAPI):
         c.FilterTests.hide_cells = hide_cells
         if student_id is not None:
             with temp_attrs(self.coursedir, assignment_id=assignment_id, student_id=student_id):
-                app = GenerateFeedback(coursedir=self.coursedir, parent=self)
+                app = GenerateFeedback(coursedir=self.course_directory, parent=self)
                 app.update_config(c)
                 app.force = force
                 return capture_log(app)
         else:
             with temp_attrs(self.coursedir, assignment_id=assignment_id):
-                app = GenerateFeedback(coursedir=self.coursedir, parent=self)
+                app = GenerateFeedback(coursedir=self.course_directory, parent=self)
                 app.update_config(c)
                 app.force = force
                 return capture_log(app)
@@ -72,24 +86,22 @@ class E2XGraderAPI(NbGraderAPI):
 
             solution_cells = []
             for cell in notebook.solution_cells:
-                if cell.name in grades:
-                    grade = grades[cell.name]
-                    del grades[cell.name]
-                else:
-                    for name in grades:
-                        if cell.name in name:
-                            grade = grades[name]
-                            del grades[name]
-                            break
+                exact_match = cell.name in grades
+                key = self._match_grade_cell(grades, cell.name)
+                if key is None:
+                    self.log.warning("No grade cell found for solution cell %s", cell.name)
+                    continue
+                grade = grades.pop(key)
+                scores = [g.score for g in grade.grades]
                 solution_cells.append(
                     dict(
                         name=cell.name,
-                        avg_score=statistics.mean([grade.score for grade in grade.grades]),
+                        avg_score=statistics.mean(scores) if scores else 0.0,
                         max_score=grade.max_score,
                         needs_manual_grade=int(
                             any([grade.needs_manual_grade for grade in grade.grades])
                         ),
-                        autograded=int(grade.name != cell.name),
+                        autograded=int(not exact_match),
                     )
                 )
 
@@ -125,13 +137,10 @@ class E2XGraderAPI(NbGraderAPI):
 
             grades = {cell.name: cell for cell in notebook.grade_cells}
 
-            if task_id in grades:
-                grade_cell = grades[task_id]
-            else:
-                for name in grades:
-                    if task_id in name:
-                        grade_cell = grades[name]
-                        break
+            key = self._match_grade_cell(grades, task_id)
+            if key is None:
+                return []
+            grade_cell = grades[key]
 
             for grade in grade_cell.grades:
                 submissions.append(
@@ -169,13 +178,13 @@ class E2XGraderAPI(NbGraderAPI):
             A dictionary containing information about the assignment
         """
         # get the set of released assignments if not given
-        if not released:
+        if released is None:
             released = self.get_released_assignments()
 
         # check whether there is a source version of the assignment
         sourcedir = os.path.abspath(
-            self.coursedir.format_path(
-                self.coursedir.source_directory,
+            self.course_directory.format_path(
+                self.course_directory.source_directory,
                 student_id=".",
                 assignment_id=assignment_id,
             )
@@ -188,7 +197,7 @@ class E2XGraderAPI(NbGraderAPI):
             with self.gradebook as gb:
                 db_assignment = gb.find_assignment(assignment_id)
                 assignment = db_assignment.to_dict()
-                if db_assignment.duedate:
+                if db_assignment.duedate is not None:
                     ts = as_timezone(db_assignment.duedate, self.timezone)
                     assignment["display_duedate"] = ts.strftime(self.timestamp_format)
                     assignment["duedate_notimezone"] = ts.replace(tzinfo=None).isoformat()
@@ -215,6 +224,7 @@ class E2XGraderAPI(NbGraderAPI):
                 else:
                     assignment["average_code_score"] = None
                     assignment["average_written_score"] = None
+                    assignment["average_task_score"] = None
                     assignment["average_score"] = None
 
         except MissingEntry:
@@ -247,18 +257,18 @@ class E2XGraderAPI(NbGraderAPI):
                 assignment["status"] = "draft"
 
         # get source directory
-        assignment["source_path"] = os.path.relpath(sourcedir, self.coursedir.root)
+        assignment["source_path"] = os.path.relpath(sourcedir, self.course_directory.root)
 
         # get release directory
         releasedir = os.path.abspath(
-            self.coursedir.format_path(
-                self.coursedir.release_directory,
+            self.course_directory.format_path(
+                self.course_directory.release_directory,
                 student_id=".",
                 assignment_id=assignment_id,
             )
         )
         if os.path.exists(releasedir):
-            assignment["release_path"] = os.path.relpath(releasedir, self.coursedir.root)
+            assignment["release_path"] = os.path.relpath(releasedir, self.course_directory.root)
         else:
             assignment["release_path"] = None
 
@@ -308,17 +318,20 @@ class E2XGraderAPI(NbGraderAPI):
                                                and annotation as a base64 encoded string
         """
         try:
-            notebook = self.gradebook.find_submission_notebook_by_id(submission_id)
+            with self.gradebook as gb:
+                notebook = gb.find_submission_notebook_by_id(submission_id)
+                student_id = notebook.student.id
+                assignment_id = notebook.assignment.name
+                solution_cells = [cell.to_dict() for cell in notebook.notebook.solution_cells]
         except MissingEntry:
             return
 
-        autograded_path = self.coursedir.format_path(
-            nbgrader_step=self.coursedir.autograded_directory,
-            student_id=notebook.student.id,
-            assignment_id=notebook.assignment.name,
+        autograded_path = self.course_directory.format_path(
+            nbgrader_step=self.course_directory.autograded_directory,
+            student_id=student_id,
+            assignment_id=assignment_id,
         )
         annotation_path = os.path.join(autograded_path, "annotations")
-        solution_cells = [cell.to_dict() for cell in notebook.notebook.solution_cells]
         for solution_cell in solution_cells:
             solution_cell["submission_id"] = submission_id
             # Try loading the annotation for that cell
@@ -340,26 +353,37 @@ class E2XGraderAPI(NbGraderAPI):
             annotation (str): base64 encoded image
 
         Returns:
-            Union[Dict[str, str], None]: A dictionary containing the cell information or None
+            Union[Dict[str, str], None]: A dictionary containing the cell information,
+                or None if the submission or solution cell does not exist
         """
         try:
-            notebook = self.gradebook.find_submission_notebook_by_id(submission_id)
+            with self.gradebook as gb:
+                notebook = gb.find_submission_notebook_by_id(submission_id)
+                student_id = notebook.student.id
+                assignment_id = notebook.assignment.name
+                notebook_id = notebook.notebook.name
+                cell_names = {cell.name for cell in notebook.notebook.solution_cells}
         except MissingEntry:
             return
 
-        autograded_path = self.coursedir.format_path(
-            nbgrader_step=self.coursedir.autograded_directory,
-            student_id=notebook.student.id,
-            assignment_id=notebook.assignment.name,
+        # name becomes part of a file path, so only accept real solution cells
+        if name not in cell_names:
+            return
+
+        autograded_path = self.course_directory.format_path(
+            nbgrader_step=self.course_directory.autograded_directory,
+            student_id=student_id,
+            assignment_id=assignment_id,
         )
         annotation_path = os.path.join(autograded_path, "annotations")
         os.makedirs(annotation_path, exist_ok=True)
         with open(os.path.join(annotation_path, f"{name}.png"), "wb") as f:
-            f.write(base64.b64decode(annotation[22:]))
+            # Strip the data URL prefix (e.g. "data:image/png;base64,") if present
+            f.write(base64.b64decode(annotation.split(",", 1)[-1]))
         return dict(
             id=submission_id,
             name=name,
             annotation=annotation,
-            notebook=notebook.notebook.name,
-            assignment=notebook.assignment.name,
+            notebook=notebook_id,
+            assignment=assignment_id,
         )

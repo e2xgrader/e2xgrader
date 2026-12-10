@@ -1,0 +1,10 @@
+{
+  "ServerApp": {
+    "jpserver_extensions": {
+      "nbgrader.server_extensions.formgrader": false,
+      "nbgrader.server_extensions.assignment_list": false,
+      "nbgrader.server_extensions.course_list": false,
+      "nbgrader.server_extensions.validate_assignment": false
+    }
+  }
+}

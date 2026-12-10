@@ -38,13 +38,22 @@ fields = ["description", "authors", "urls", "keywords"]
 [project.entry-points."jupyterlab.locale"]
 e2xgrader_teacher = "e2xgrader_teacher"
 
+# Adds the teacher API and app to the e2xgrader service (see e2xgrader_core/service/features.py).
+[project.entry-points."e2xgrader.features"]
+teacher = "e2xgrader_teacher.service:feature"
+
 [tool.hatch.build.targets.sdist]
 artifacts = [
     "e2xgrader_teacher/labextension",
     "e2xgrader_teacher/locale/**/*.json",
-    "e2xgrader_teacher/locale/**/*.mo"
+    "e2xgrader_teacher/locale/**/*.mo",
+    "e2xgrader_teacher/service/static/teacher-ui"
 ]
 exclude = [".github", "binder"]
+
+# The teacher-ui bundle is build output (ignored by git), so hatch needs it listed.
+[tool.hatch.build.targets.wheel]
+artifacts = ["e2xgrader_teacher/service/static/teacher-ui"]
 
 [tool.hatch.build.targets.wheel.shared-data]
 "e2xgrader_teacher/labextension" = "share/jupyter/labextensions/@e2xgrader/teacher"
@@ -59,8 +68,12 @@ build-function = "hatch_jupyter_builder.npm_builder"
 ensured-targets = [
     "e2xgrader_teacher/labextension/static/style.js",
     "e2xgrader_teacher/labextension/package.json",
+    "e2xgrader_teacher/service/static/teacher-ui/main.js",
 ]
-skip-if-exists = ["e2xgrader_teacher/labextension/static/style.js"]
+skip-if-exists = [
+    "e2xgrader_teacher/labextension/static/style.js",
+    "e2xgrader_teacher/service/static/teacher-ui/main.js",
+]
 
 [tool.hatch.build.hooks.jupyter-builder.build-kwargs]
 build_cmd = "build:prod"

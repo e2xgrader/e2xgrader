@@ -20,6 +20,7 @@ import { AddNbGraderTaskCommand } from './commands/addNbGraderTaskCommand';
 import { ISettingRegistry } from '@jupyterlab/settingregistry';
 import { AddPluginTaskCommand } from './commands/addPluginTaskCommand';
 import { AddTaskWidget } from './AddTaskWidget';
+import { appPlugin } from './app/plugin';
 
 /**
  * Initialization data for the @e2xgrader/teacher extension.
@@ -147,7 +148,8 @@ const authoringCommandsPlugin: JupyterFrontEndPlugin<void> = {
 
 export default [
   cellFactoryPlugin,
-  authoringCommandsPlugin
+  authoringCommandsPlugin,
+  appPlugin
 ] as JupyterFrontEndPlugin<any>[];
 
 export * from './icons';
