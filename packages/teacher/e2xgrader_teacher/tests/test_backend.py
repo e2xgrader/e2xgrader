@@ -1,6 +1,7 @@
 import os
 from datetime import UTC, datetime, timedelta, timezone
 
+import nbformat
 import pytest
 from e2xgrader_core.errors import AssignmentExists, AssignmentNotFound, CourseReadOnly
 from e2xgrader_core.service.backend import NbgraderBackend
@@ -25,6 +26,12 @@ def backend_for(root) -> TeacherBackend:
 
 def make_source(root, name: str) -> None:
     (root / "source" / name).mkdir(parents=True)
+
+
+def make_notebook(root, name: str, text: str | None = None) -> None:
+    """A notebook in source/<name>/: an empty, valid one unless ``text`` is given."""
+    path = root / "source" / name / "task.ipynb"
+    path.write_text(text if text is not None else nbformat.writes(nbformat.v4.new_notebook()))
 
 
 def gradebook_for(root) -> Gradebook:
@@ -133,6 +140,38 @@ def test_delete_with_submissions_only_in_the_gradebook_is_refused(tmp_path):
     assert (tmp_path / "source" / "week-03").is_dir()
 
 
+def test_generate_creates_the_student_version(tmp_path):
+    backend = backend_for(tmp_path)
+    backend.create_assignment("week-03", None)
+    make_notebook(tmp_path, "week-03")
+    assert backend.list_assignments()[0].generated is False
+
+    work = backend.generate_assignment("week-03")
+    result = work()
+
+    assert result["success"], result.get("error")
+    assert (tmp_path / "release" / "week-03" / "task.ipynb").is_file()
+    assert backend.list_assignments()[0].generated is True
+
+
+def test_generate_reports_a_broken_notebook_as_a_failed_result(tmp_path):
+    backend = backend_for(tmp_path)
+    make_source(tmp_path, "week-03")
+    make_notebook(tmp_path, "week-03", text="not a notebook")
+
+    result = backend.generate_assignment("week-03")()
+
+    assert result["success"] is False
+    assert result["error"]
+
+
+@pytest.mark.parametrize("name", ["missing", ".."])
+def test_generate_an_unknown_assignment_is_not_found(tmp_path, name):
+    # Checked in the request, before any work exists.
+    with pytest.raises(AssignmentNotFound):
+        backend_for(tmp_path).generate_assignment(name)
+
+
 @pytest.mark.skipif(os.geteuid() == 0, reason="root can write to read-only directories")
 @pytest.mark.parametrize(
     "write",
@@ -140,8 +179,9 @@ def test_delete_with_submissions_only_in_the_gradebook_is_refused(tmp_path):
         lambda backend: backend.create_assignment("new", None),
         lambda backend: backend.set_duedate("week-03", None),
         lambda backend: backend.delete_assignment("week-03"),
+        lambda backend: backend.generate_assignment("week-03"),
     ],
-    ids=["create", "duedate", "delete"],
+    ids=["create", "duedate", "delete", "generate"],
 )
 def test_writes_in_a_read_only_course_are_forbidden(tmp_path, write):
     make_source(tmp_path, "week-03")

@@ -35,8 +35,17 @@ export const assignmentActionText = {
     label: 'Delete',
     description:
       'Delete the assignment: its source folder, its generated version and its gradebook entry.'
+  },
+  generate: {
+    label: 'Generate',
+    description:
+      'Create the student version from the source notebooks, replacing an older one.'
   }
 } satisfies ActionTextMap<AssignmentActions>;
+
+// The student version without a job to report (read from disk).
+export const generatedText = (generated: boolean) =>
+  generated ? 'Generated' : 'Not generated';
 
 // Shown on a disabled Delete. The rule itself, not a reason computed in the
 // UI: the server decides (docs/design/teacher-m4-assignments.md §1).

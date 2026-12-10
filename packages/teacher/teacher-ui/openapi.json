@@ -8,6 +8,10 @@
             "title": "Delete",
             "type": "boolean"
           },
+          "generate": {
+            "title": "Generate",
+            "type": "boolean"
+          },
           "update": {
             "title": "Update",
             "type": "boolean"
@@ -15,7 +19,8 @@
         },
         "required": [
           "update",
-          "delete"
+          "delete",
+          "generate"
         ],
         "title": "AssignmentActions",
         "type": "object"
@@ -99,6 +104,10 @@
             ],
             "title": "Duedate"
           },
+          "generated": {
+            "title": "Generated",
+            "type": "boolean"
+          },
           "name": {
             "title": "Name",
             "type": "string"
@@ -121,6 +130,7 @@
           "duedate",
           "status",
           "num_submissions",
+          "generated",
           "actions"
         ],
         "title": "AssignmentResponse",
@@ -204,6 +214,170 @@
           "writable"
         ],
         "title": "Course",
+        "type": "object"
+      },
+      "Job": {
+        "description": "A job with what nbgrader logged; ``GET /jobs/{id}``.",
+        "properties": {
+          "action": {
+            "const": "generate",
+            "title": "Action",
+            "type": "string"
+          },
+          "assignment": {
+            "title": "Assignment",
+            "type": "string"
+          },
+          "created": {
+            "format": "date-time",
+            "title": "Created",
+            "type": "string"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "finished": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "log": {
+            "default": "",
+            "title": "Log",
+            "type": "string"
+          },
+          "started": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started"
+          },
+          "status": {
+            "default": "queued",
+            "enum": [
+              "queued",
+              "running",
+              "succeeded",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "assignment",
+          "action",
+          "created"
+        ],
+        "title": "Job",
+        "type": "object"
+      },
+      "JobCollectionResponse": {
+        "properties": {
+          "jobs": {
+            "items": {
+              "$ref": "#/components/schemas/JobSummary"
+            },
+            "title": "Jobs",
+            "type": "array"
+          }
+        },
+        "required": [
+          "jobs"
+        ],
+        "title": "JobCollectionResponse",
+        "type": "object"
+      },
+      "JobSummary": {
+        "description": "A job without its output: what ``GET /jobs`` lists, so polling stays cheap.",
+        "properties": {
+          "action": {
+            "const": "generate",
+            "title": "Action",
+            "type": "string"
+          },
+          "assignment": {
+            "title": "Assignment",
+            "type": "string"
+          },
+          "created": {
+            "format": "date-time",
+            "title": "Created",
+            "type": "string"
+          },
+          "finished": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "started": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started"
+          },
+          "status": {
+            "default": "queued",
+            "enum": [
+              "queued",
+              "running",
+              "succeeded",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "assignment",
+          "action",
+          "created"
+        ],
+        "title": "JobSummary",
         "type": "object"
       },
       "Problem": {
@@ -658,6 +832,193 @@
         "summary": "Update Assignment",
         "tags": [
           "assignments"
+        ]
+      }
+    },
+    "/api/v1/teacher/assignments/{name}/generate": {
+      "post": {
+        "description": "Starts generating the student version; follow it with ``GET /jobs``.",
+        "operationId": "generate_assignment_api_v1_teacher_assignments__name__generate_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "title": "Name",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobSummary"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "The course is read-only"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "No such assignment"
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "A generate job is already queued or running"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblem"
+                }
+              }
+            },
+            "description": "Invalid request"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Generate Assignment",
+        "tags": [
+          "assignments"
+        ]
+      }
+    },
+    "/api/v1/teacher/jobs": {
+      "get": {
+        "description": "The latest job per assignment and action, without logs.",
+        "operationId": "list_jobs_api_v1_teacher_jobs_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobCollectionResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblem"
+                }
+              }
+            },
+            "description": "Invalid request"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "List Jobs",
+        "tags": [
+          "jobs"
+        ]
+      }
+    },
+    "/api/v1/teacher/jobs/{job_id}": {
+      "get": {
+        "operationId": "get_job_api_v1_teacher_jobs__job_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "job_id",
+            "required": true,
+            "schema": {
+              "title": "Job Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Job"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "No such job (or a newer one replaced it)"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblem"
+                }
+              }
+            },
+            "description": "Invalid request"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Get Job",
+        "tags": [
+          "jobs"
         ]
       }
     },

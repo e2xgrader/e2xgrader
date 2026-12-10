@@ -11,8 +11,15 @@ export interface ModalProps {
   footer?: ReactNode;
   /** A request is in flight: backdrop, Escape and Close do nothing. */
   busy?: boolean;
+  /** `wide` for content like logs; forms keep the default. */
+  size?: 'default' | 'wide';
   children?: ReactNode;
 }
+
+const sizeClasses = {
+  default: 'max-w-lg',
+  wide: 'max-w-3xl'
+} satisfies Record<NonNullable<ModalProps['size']>, string>;
 
 // Rendered only while open, so a dialog's own input state starts fresh each
 // time it opens (frontend.md §10).
@@ -23,6 +30,7 @@ export function Modal({
   description,
   footer,
   busy = false,
+  size = 'default',
   children
 }: ModalProps) {
   const titleId = useId();
@@ -48,7 +56,7 @@ export function Modal({
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="bg-white rounded-2xl shadow-xl w-full max-w-lg"
+        className={`bg-white rounded-2xl shadow-xl w-full ${sizeClasses[size]}`}
         onClick={event => event.stopPropagation()}
       >
         <div className="px-6 pt-6 flex items-start justify-between gap-4">

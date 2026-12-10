@@ -14,6 +14,7 @@ class AssignmentActions(BaseModel):
 
     update: bool
     delete: bool
+    generate: bool  # docs/design/teacher-m5a-jobs.md §3.1
 
 
 class AssignmentResponse(Assignment):

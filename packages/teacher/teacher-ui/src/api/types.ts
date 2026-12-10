@@ -23,3 +23,11 @@ export type AssignmentCollectionActions =
 export type AssignmentCreate = Schemas['AssignmentCreate'];
 export type AssignmentUpdate = Schemas['AssignmentUpdate'];
 export type AssignmentStatus = Assignment['status'];
+
+// ── Jobs ──────────────────────────────────────────────────────────────────
+// A summary has no log; GET /jobs lists summaries, GET /jobs/{id} a Job.
+export type JobSummary = Schemas['JobSummary'];
+export type Job = Schemas['Job'];
+export type JobCollection = Schemas['JobCollectionResponse'];
+export type JobAction = JobSummary['action'];
+export type JobStatus = JobSummary['status'];
