@@ -10,7 +10,10 @@ from ..backend import Assignment
 from .schemas import AssignmentActions, AssignmentCollectionActions
 
 
-def assignment_actions(assignment: Assignment, course: Course) -> AssignmentActions:
+def assignment_actions(
+    assignment: Assignment, course: Course, generating: bool
+) -> AssignmentActions:
+    """``generating``: a generate job for the assignment is queued or running."""
     return AssignmentActions(
         update=course.writable,
         # Submissions that exist only in the gradebook are not visible here;
@@ -18,6 +21,7 @@ def assignment_actions(assignment: Assignment, course: Course) -> AssignmentActi
         delete=(
             course.writable and assignment.status == "draft" and assignment.num_submissions == 0
         ),
+        generate=course.writable and not generating,
     )
 
 

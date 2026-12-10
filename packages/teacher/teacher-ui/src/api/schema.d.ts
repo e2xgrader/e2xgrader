@@ -57,6 +57,63 @@ export interface paths {
         patch: operations["update_assignment_api_v1_teacher_assignments__name__patch"];
         trace?: never;
     };
+    "/api/v1/teacher/assignments/{name}/generate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Generate Assignment
+         * @description Starts generating the student version; follow it with ``GET /jobs``.
+         */
+        post: operations["generate_assignment_api_v1_teacher_assignments__name__generate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/teacher/jobs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Jobs
+         * @description The latest job per assignment and action, without logs.
+         */
+        get: operations["list_jobs_api_v1_teacher_jobs_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/teacher/jobs/{job_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Job */
+        get: operations["get_job_api_v1_teacher_jobs__job_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/version": {
         parameters: {
             query?: never;
@@ -85,6 +142,8 @@ export interface components {
         AssignmentActions: {
             /** Delete */
             delete: boolean;
+            /** Generate */
+            generate: boolean;
             /** Update */
             update: boolean;
         };
@@ -114,6 +173,8 @@ export interface components {
             actions: components["schemas"]["AssignmentActions"];
             /** Duedate */
             duedate: string | null;
+            /** Generated */
+            generated: boolean;
             /** Name */
             name: string;
             /** Num Submissions */
@@ -158,6 +219,78 @@ export interface components {
             title: string;
             /** Writable */
             writable: boolean;
+        };
+        /**
+         * Job
+         * @description A job with what nbgrader logged; ``GET /jobs/{id}``.
+         */
+        Job: {
+            /**
+             * Action
+             * @constant
+             */
+            action: "generate";
+            /** Assignment */
+            assignment: string;
+            /**
+             * Created
+             * Format: date-time
+             */
+            created: string;
+            /** Error */
+            error?: string | null;
+            /** Finished */
+            finished?: string | null;
+            /** Id */
+            id: string;
+            /**
+             * Log
+             * @default
+             */
+            log: string;
+            /** Started */
+            started?: string | null;
+            /**
+             * Status
+             * @default queued
+             * @enum {string}
+             */
+            status: "queued" | "running" | "succeeded" | "failed";
+        };
+        /** JobCollectionResponse */
+        JobCollectionResponse: {
+            /** Jobs */
+            jobs: components["schemas"]["JobSummary"][];
+        };
+        /**
+         * JobSummary
+         * @description A job without its output: what ``GET /jobs`` lists, so polling stays cheap.
+         */
+        JobSummary: {
+            /**
+             * Action
+             * @constant
+             */
+            action: "generate";
+            /** Assignment */
+            assignment: string;
+            /**
+             * Created
+             * Format: date-time
+             */
+            created: string;
+            /** Finished */
+            finished?: string | null;
+            /** Id */
+            id: string;
+            /** Started */
+            started?: string | null;
+            /**
+             * Status
+             * @default queued
+             * @enum {string}
+             */
+            status: "queued" | "running" | "succeeded" | "failed";
         };
         /**
          * Problem
@@ -469,6 +602,160 @@ export interface operations {
                 };
             };
             /** @description No such assignment */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid request */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ValidationProblem"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    generate_assignment_api_v1_teacher_assignments__name__generate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobSummary"];
+                };
+            };
+            /** @description The course is read-only */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No such assignment */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description A generate job is already queued or running */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid request */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ValidationProblem"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    list_jobs_api_v1_teacher_jobs_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobCollectionResponse"];
+                };
+            };
+            /** @description Invalid request */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ValidationProblem"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    get_job_api_v1_teacher_jobs__job_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Job"];
+                };
+            };
+            /** @description No such job (or a newer one replaced it) */
             404: {
                 headers: {
                     [name: string]: unknown;

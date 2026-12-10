@@ -27,7 +27,9 @@ JobStatus = Literal["queued", "running", "succeeded", "failed"]
 Work = Callable[[], dict[str, Any]]
 
 
-class Job(BaseModel):
+class JobSummary(BaseModel):
+    """A job without its output: what ``GET /jobs`` lists, so polling stays cheap."""
+
     id: str
     assignment: str
     action: JobAction
@@ -35,12 +37,22 @@ class Job(BaseModel):
     created: datetime
     started: datetime | None = None
     finished: datetime | None = None
-    log: str = ""
-    error: str | None = None  # the traceback, if it failed
 
     @property
     def active(self) -> bool:
         return self.status in ("queued", "running")
+
+
+class Job(JobSummary):
+    """A job with what nbgrader logged; ``GET /jobs/{id}``."""
+
+    log: str = ""
+    error: str | None = None  # the traceback, if it failed
+
+    def summary(self) -> JobSummary:
+        # Not model_validate(self): pydantic returns a subclass instance as is,
+        # log included.
+        return JobSummary(**self.model_dump(include=set(JobSummary.model_fields)))
 
 
 def _now() -> datetime:
