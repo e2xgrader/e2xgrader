@@ -11,8 +11,52 @@ Status: direction agreed on 2026-12-09, details under review.
 - A mode is an **installed package**: `e2xgrader_teacher`, `e2xgrader_student`,
   and later `e2xgrader_student_exam`. One mode per environment (teacher D8).
 - `core` is installed in every mode.
-- **Code used by more than one mode lives in `core`; code used by one mode
-  lives in that mode's package.**
+- **`core` owns the nouns, modes own the verbs** (§1.1, MD7).
+
+### 1.1 Who owns what: nouns and verbs
+
+- **Nouns** are what every mode talks about: course, assignment, student,
+  submission. Their identity, naming rules, and the errors that make sense
+  without a particular operation (*not found*, *exists*, *read-only*) live in
+  **`core`**.
+- **Verbs** are what one mode's user does (create, delete, grade; fetch,
+  submit), with that mode's rules for them and the way it shows things
+  (response models, `actions`). They live in **that mode's package**.
+- **The exchange** connects both sides (teacher releases and collects, student
+  fetches and submits), so its contract is shared and lives in **`core`**
+  (student S5).
+- **Plumbing** that every mode's backend needs (reading nbgrader's config, the
+  course, the writable check, creating nbgrader's API and gradebook) lives in
+  **`core`**.
+
+To place something, ask: **does it still make sense without a specific
+operation?** Yes: a noun, `core`. No: a verb, the mode. When unsure, the mode:
+moving something into `core` later is cheap, moving it out is not.
+
+Worked example (teacher M4, student fetch):
+
+| Thing | Where | Why |
+|---|---|---|
+| `AssignmentNotFound`, `AssignmentExists`, the assignment name pattern | `core` | Noun: teacher's delete and student's fetch both meet them |
+| `CourseReadOnly`, `CourseNotConfigured` | `core` | Noun: the course |
+| `AssignmentNotDeletable` | teacher | Only meaningful for teacher's *delete* |
+| Listing `source/`, create, due date, delete | teacher | Teacher verbs |
+| Teacher's `Assignment` (status, submissions, `actions`) | teacher | Teacher's view of the noun |
+| Fetch, submit, their errors | student | Student verbs |
+| Config, `course()`, writable check, nbgrader API and gradebook factories | `core` | Plumbing |
+
+Every package has the same layout, so there is one place to look:
+
+```text
+e2xgrader_<package>/
+├── errors.py         core: the bases and noun errors; a mode: its verb errors
+└── service/
+    ├── backend.py    nbgrader access: core has the plumbing; a mode has its verbs, built on core's
+    └── <resource>/   router.py, schemas.py: the API (core: context; a mode: its resources)
+```
+
+nbgrader is imported **only in `backend.py` files**. Routes never import it,
+and tests replace backends through FastAPI dependencies.
 
 ## 2. Features per mode
 
@@ -38,26 +82,29 @@ Status: direction agreed on 2026-12-09, details under review.
 | # | Decision | Reason |
 |---|---|---|
 | MD1 | **`core` switches off nbgrader's UI in every mode**: its four server extensions (formgrader, assignment_list, course_list, validate_assignment) and its six labextension plugins. Mode packages never deal with nbgrader. | One place instead of one per mode. It also ends the route collision between `core` and nbgrader (§5). |
-| MD2 | **One service, in `core`**: FastAPI behind `jupyter-server-proxy`, proxy name `e2xgrader`. It replaces the separate teacher and student services. | Contracts, backends and the exchange exist once and serve every mode. One process per workspace. |
+| MD2 | **One service, in `core`**: FastAPI behind `jupyter-server-proxy`, proxy name `e2xgrader`. It replaces the separate teacher and student services. | The service, its nbgrader plumbing and the exchange exist once and serve every mode (MD7). One process per workspace. |
 | MD3 | **Modes add features to the service** through the entry point group `e2xgrader.features`. A feature is a name and a FastAPI router (more parts, such as a UI bundle, from M2 on). | Mode = installed package. Installing a mode mounts its API; nothing has to be configured. |
 | MD4 | A feature's API is mounted at **`/api/v1/<feature>/`**. `core`'s own endpoints (`version`, `context`) are at `/api/v1/`. | Features cannot collide, and the URL shows which package owns an endpoint. |
 | MD5 | **`student_exam` builds on `student`**: it depends on it, adds exam features, and switches off more JupyterLab plugins. | JupyterLab's `disabledExtensions` only add up, so a stricter mode on top of a looser one fits. A consequence: `student_exam` cannot remove a feature that `student` adds. |
 | MD6 | **Breaking changes are allowed.** This repository is not used in production; the old e2xgrader (digiklausur/e2xgrader) is. | Students have no assignment list between MD1 and the new assignments page. `core`'s Tornado APIs are removed once the service replaces them. |
+| MD7 | **`core` owns the nouns, modes own the verbs** (§1.1): shared vocabulary, noun errors, the exchange contract and nbgrader plumbing in `core`; each mode's operations, their rules and its API views in the mode's package. nbgrader is imported only in `backend.py` files. Decided in teacher M4. | Clear ownership with one question to ask ("does it make sense without a specific operation?"). `core` does not grow into the teacher package, and an error such as *assignment not found* does not move when a second mode starts raising it. |
 
 ## 4. How it fits together
 
 ```text
 packages/core/e2xgrader_core/
 ├── proxy.py               jupyter-server-proxy entry point "e2xgrader"
-├── service/
-│   ├── app.py             create_app(features): core routes + one router per feature
-│   ├── __main__.py        started by the proxy
-│   ├── features.py        Feature model, loading from entry points
-│   └── version/           GET /api/v1/version
-└── (M3) errors, service/backend.py (nbgrader access), context/
+├── errors.py              the bases and noun errors (MD7)
+└── service/
+    ├── app.py             create_app(features): core routes + one router per feature
+    ├── __main__.py        started by the proxy
+    ├── features.py        Feature model, loading from entry points
+    ├── backend.py         nbgrader plumbing (MD7)
+    ├── version/           GET /api/v1/version
+    └── context/           GET /api/v1/context
 
-packages/teacher/e2xgrader_teacher/service/   feature "teacher"
-packages/student/e2xgrader_student/service/   feature "student"
+packages/teacher/e2xgrader_teacher/   errors.py; service/: feature "teacher", backend.py, assignments/
+packages/student/e2xgrader_student/   service/: feature "student"
 ```
 
 Registering a feature, e.g. in `packages/student/pyproject.toml`:
@@ -91,11 +138,12 @@ replaces `core`'s.
 |---|---|
 | teacher D3, D14, §3.1, §3.2 | The service, proxy entry point and URLs move to `core` (MD2, MD4). Teacher adds the feature `teacher`. |
 | teacher D9, §3.3 | `core` switches nbgrader off, not `teacher` (MD1). |
-| teacher D13 | Contracts and backends live in `core`. |
+| teacher D11 | The teacher parts of `E2XGraderAPI` move into teacher's backend, not `core`'s (MD7). |
+| teacher D13 | nbgrader plumbing and the exchange contract live in `core`; each mode's nbgrader operations in its own `backend.py` (MD7). |
 | teacher M1 | Mode wiring happens in `core`. |
 | teacher Q4 | Resolved: `core`'s Tornado APIs go away (MD6). |
 | student S2 | Sidebar or main-area tab is open again (§7). |
-| student S4 | No separate student service; student adds the feature `student`. |
+| student S4 | No separate student service; student adds the feature `student`. Its fetch and submit live in student's own `backend.py`, on `core`'s plumbing (MD7). |
 | Issue #6 | The submit code it describes is replaced by the new student UI. |
 
 ## 7. Open

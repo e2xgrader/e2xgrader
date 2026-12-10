@@ -83,9 +83,21 @@ Problem types are `urn:e2xgrader:<name>`, one error class each (M3a). No
 
 ## 3. Implementation
 
-### 3.1 `core`: the nbgrader backend
+### 3.1 Backends: `core`'s nouns and plumbing, teacher's verbs
 
-nbgrader access stays in `service/backend.py` (teacher-mode D13). New:
+Split as in [`modes.md`](modes.md) MD7 (decided while implementing M4).
+
+**`core`** (`service/backend.py`, `errors.py`), what every mode needs:
+
+- `NbgraderBackend` makes its plumbing public: `require_writable()` (raises
+  `CourseReadOnly`), `api()` (`NbGraderAPI`), `gradebook()`, `folder()`.
+- Noun errors in `errors.py`: `CourseReadOnly` (`Forbidden`),
+  `AssignmentNotFound`, `AssignmentExists`, and the assignment name pattern
+  `ASSIGNMENT_NAME`.
+
+**teacher** (`e2xgrader_teacher/service/backend.py`, `e2xgrader_teacher/errors.py`),
+the verbs: a `TeacherBackend` that receives `core`'s backend (composition,
+through a FastAPI dependency) and holds:
 
 - Model `Assignment(name, duedate, status, num_submissions)`, without
   `actions`: those are an API concern. It is **our** shape, always complete.
@@ -101,10 +113,12 @@ nbgrader access stays in `service/backend.py` (teacher-mode D13). New:
 - `delete_assignment(name)`: `Conflict` unless draft and without submissions
   (neither in `submitted/` nor in the gradebook); then removes
   `source/<name>`, `release/<name>` and the gradebook entry.
-- Every write raises `CourseReadOnly` (`Forbidden`) when the course is not
-  writable. The UI hides the actions; the backend enforces them.
-- New errors in `errors.py`: `AssignmentNotFound`, `AssignmentExists`,
-  `AssignmentNotDeletable`, `CourseReadOnly`.
+- Every write calls `require_writable()` first. The UI hides the actions; the
+  backend enforces them.
+- Existence is checked against nbgrader's listing of `source/`, never with a
+  path check: `source/..` is the course directory.
+- Verb error in teacher's `errors.py`: `AssignmentNotDeletable` (`Conflict`,
+  with the reason).
 
 ### 3.2 `teacher`: the `assignments` routes
 
@@ -137,10 +151,12 @@ nbgrader access stays in `service/backend.py` (teacher-mode D13). New:
 
 ### 3.4 Tests
 
-- `core`: the backend against a temporary course directory: list (with and
+- `core`: the public helpers (`require_writable`, `folder`, `api`,
+  `gradebook`) and the name pattern.
+- `teacher`, backend against a temporary course directory: list (with and
   without gradebook entry), create (exists), due date (set, clear), delete
-  (draft, released, with submissions), read-only for every write.
-- `teacher`: the routes with a fake backend: status codes, problems, the
+  (draft, released, with submissions, `..`), read-only for every write.
+- `teacher`, routes with a fake backend: status codes, problems, the
   `actions` rules, the name pattern.
 - `teacher-ui`: type check, build, `check:api-types`.
 - **Manually:** §1 end to end, including a read-only course and an assignment
@@ -149,15 +165,18 @@ nbgrader access stays in `service/backend.py` (teacher-mode D13). New:
 ### 3.5 Commits
 
 1. This design note; teacher-mode §4.2 updated.
-2. `core`: assignments in the nbgrader backend, with tests.
-3. `teacher`: Python test setup (extra, dev group, CI).
-4. `teacher`: `assignments` routes, with tests; regenerated types.
-5. `teacher-ui`: `assignmentAPI` and hooks.
-6. `teacher-ui`: UI primitives (`Button`, `Alert`, `Modal`, `ConfirmDialog`).
-7. `teacher-ui`: assignment list.
-8. `teacher-ui`: create dialog.
-9. `teacher-ui`: due date dialog.
-10. `teacher-ui`: delete dialog.
+2. Ownership rule: modes.md MD7; teacher-mode D11, D13, §3.1; student-mode
+   S4; this note's §3.
+3. `core`: public backend plumbing and noun errors, with tests.
+4. `teacher`: Python test setup (extra, dev group, CI).
+5. `teacher`: `TeacherBackend` with assignments, with tests.
+6. `teacher`: `assignments` routes, with tests; regenerated types.
+7. `teacher-ui`: `assignmentAPI` and hooks.
+8. `teacher-ui`: UI primitives (`Button`, `Alert`, `Modal`, `ConfirmDialog`).
+9. `teacher-ui`: assignment list.
+10. `teacher-ui`: create dialog.
+11. `teacher-ui`: due date dialog.
+12. `teacher-ui`: delete dialog.
 
 ## 4. To review
 
