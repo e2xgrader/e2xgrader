@@ -1,5 +1,5 @@
 import abc
-from typing import Any, Dict, List, Tuple
+from typing import Any
 
 from jupyter_server.base.handlers import JupyterHandler as IPythonHandler
 from jupyter_server.utils import url_path_join as ujoin
@@ -16,7 +16,7 @@ class BaseApp(Application):
     def webapp(self):
         return self.parent.web_app
 
-    def add_handlers(self, handlers: List[Tuple[str, IPythonHandler]]):
+    def add_handlers(self, handlers: list[tuple[str, IPythonHandler]]):
         """
         Add handlers to the tornado server
 
@@ -30,7 +30,7 @@ class BaseApp(Application):
 
         self.webapp.add_handlers(".*$", [rewrite(x) for x in handlers])
 
-    def update_tornado_settings(self, settings: Dict[Any, Any]):
+    def update_tornado_settings(self, settings: dict[Any, Any]):
         """
         Update tornado settings
 

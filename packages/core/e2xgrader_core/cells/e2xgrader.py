@@ -1,4 +1,4 @@
-from typing import Any, Dict, Union
+from typing import Any
 
 from nbformat import NotebookNode
 
@@ -14,7 +14,7 @@ def is_e2xgrader_cell(cell: NotebookNode) -> bool:
     )
 
 
-def get_e2xgrader_metadata(cell: NotebookNode) -> Dict[str, Any]:
+def get_e2xgrader_metadata(cell: NotebookNode) -> dict[str, Any]:
     """
     Get the metadata of the e2xgrader cell.
     """
@@ -42,7 +42,7 @@ def set_e2xgrader_metadata_value(cell: NotebookNode, key: str, value: Any) -> No
         cell.metadata[E2XGRADER_METADATA_KEY] = {key: value}
 
 
-def get_e2xgrader_cell_type(cell: NotebookNode) -> Union[str | None]:
+def get_e2xgrader_cell_type(cell: NotebookNode) -> str | None:
     """
     Get the type of the e2xgrader cell.
     """

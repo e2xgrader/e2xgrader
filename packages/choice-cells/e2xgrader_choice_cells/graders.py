@@ -1,5 +1,4 @@
 from logging import Logger
-from typing import Optional, Tuple
 
 from e2xgrader_core.base.grader import BaseGrader
 from nbformat.notebooknode import NotebookNode
@@ -13,8 +12,8 @@ class SingleChoiceGrader(BaseGrader):
     """
 
     def determine_grade(
-        self, cell: NotebookNode, log: Optional[Logger] = None
-    ) -> Tuple[Optional[float], float]:
+        self, cell: NotebookNode, log: Logger | None = None
+    ) -> tuple[float | None, float]:
         max_points = float(cell.metadata.get("nbgrader", {}).get("points"))
         student_choices = get_choices(cell)
         instructor_choices = get_instructor_choices(cell)
@@ -34,8 +33,8 @@ class MultipleChoiceGrader(BaseGrader):
     """
 
     def determine_grade(
-        self, cell: NotebookNode, log: Optional[Logger] = None
-    ) -> Tuple[Optional[float], float]:
+        self, cell: NotebookNode, log: Logger | None = None
+    ) -> tuple[float | None, float]:
         max_points = float(cell.metadata.get("nbgrader", {}).get("points"))
         student_choices = get_choices(cell)
         instructor_choices = get_instructor_choices(cell)
@@ -52,5 +51,5 @@ class MultipleChoiceGrader(BaseGrader):
         return max_points, max_points
 
 
-singlechoice_grader: Tuple[str, BaseGrader] = ("singlechoice", SingleChoiceGrader())
-multiplechoice_grader: Tuple[str, BaseGrader] = ("multiplechoice", MultipleChoiceGrader())
+singlechoice_grader: tuple[str, BaseGrader] = ("singlechoice", SingleChoiceGrader())
+multiplechoice_grader: tuple[str, BaseGrader] = ("multiplechoice", MultipleChoiceGrader())

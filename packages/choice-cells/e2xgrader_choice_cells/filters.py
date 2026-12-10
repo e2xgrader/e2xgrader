@@ -1,4 +1,5 @@
-from typing import Any, Callable, Dict, Tuple, Union
+from collections.abc import Callable
+from typing import Any
 
 from bs4 import BeautifulSoup
 from bs4.element import Tag
@@ -12,7 +13,7 @@ from .utils import (
 )
 
 
-def create_input_box(soup: BeautifulSoup, input_type: str, index: int, cell: Dict[str, Any]) -> Tag:
+def create_input_box(soup: BeautifulSoup, input_type: str, index: int, cell: dict[str, Any]) -> Tag:
     """Create an input box for the choice cell.
 
     Args:
@@ -32,9 +33,7 @@ def create_input_box(soup: BeautifulSoup, input_type: str, index: int, cell: Dic
     return box
 
 
-def create_instructor_feedback(
-    soup: BeautifulSoup, index: int, cell: Dict[str, Any]
-) -> Union[Tag, None]:
+def create_instructor_feedback(soup: BeautifulSoup, index: int, cell: dict[str, Any]) -> Tag | None:
     """Create instructor feedback for the choice cell.
 
     Args:
@@ -61,7 +60,7 @@ def process_list_item(
     list_item: Tag,
     input_type: str,
     index: int,
-    cell: Dict[str, Any],
+    cell: dict[str, Any],
 ) -> Tag:
     """Process a single list item and convert it to a choice cell.
 
@@ -90,7 +89,7 @@ def process_list_item(
     return div
 
 
-def to_choice_cell(context: Dict[str, Any], source: str) -> str:
+def to_choice_cell(context: dict[str, Any], source: str) -> str:
     """Convert a cell to a choice cell.
 
     Args:
@@ -127,12 +126,12 @@ def to_choice_cell(context: Dict[str, Any], source: str) -> str:
     return soup.prettify().replace("\n", "")
 
 
-multiplechoice_filter: Tuple[str, Callable[[Any, str], str]] = (
+multiplechoice_filter: tuple[str, Callable[[Any, str], str]] = (
     "multiplechoice",
     to_choice_cell,
 )
 
-singlechoice_filter: Tuple[str, Callable[[Any, str], str]] = (
+singlechoice_filter: tuple[str, Callable[[Any, str], str]] = (
     "singlechoice",
     to_choice_cell,
 )

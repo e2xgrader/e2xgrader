@@ -1,7 +1,6 @@
 import base64
 import os
 import statistics
-from typing import Dict, List, Union
 
 from nbgrader.api import MissingEntry
 from nbgrader.apps.api import NbGraderAPI
@@ -297,7 +296,7 @@ class E2XGraderAPI(NbGraderAPI):
         )
         return assignments
 
-    def get_annotations(self, submission_id: str) -> Union[List[Dict[str, str]], None]:
+    def get_annotations(self, submission_id: str) -> list[dict[str, str]] | None:
         """Get all annotations associated with a submission
 
         Args:
@@ -332,7 +331,7 @@ class E2XGraderAPI(NbGraderAPI):
 
     def save_annotation(
         self, submission_id: str, name: str, annotation: str
-    ) -> Union[Dict[str, str], None]:
+    ) -> dict[str, str] | None:
         """Save an annotation for a cell
 
         Args:
