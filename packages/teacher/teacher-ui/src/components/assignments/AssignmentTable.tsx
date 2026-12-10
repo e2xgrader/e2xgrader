@@ -1,5 +1,9 @@
 import type { Assignment, AssignmentStatus } from '@api/types';
-import { assignmentStatusLabels } from '@domain/assignments';
+import { Button } from '@components/ui/Button';
+import {
+  assignmentActionText,
+  assignmentStatusLabels
+} from '@domain/assignments';
 import { formatDuedate } from '@/lib/dates';
 
 const statusClasses: Record<AssignmentStatus, string> = {
@@ -9,10 +13,12 @@ const statusClasses: Record<AssignmentStatus, string> = {
 
 interface Props {
   assignments: Assignment[];
+  onEditDuedate: (assignment: Assignment) => void;
 }
 
 // A plain table until the layout settles (teacher-m4-assignments.md §3.3).
-export function AssignmentTable({ assignments }: Props) {
+// Row actions appear only where the server's actions allow them.
+export function AssignmentTable({ assignments, onEditDuedate }: Props) {
   return (
     <table className="w-full border-collapse">
       <thead>
@@ -21,6 +27,9 @@ export function AssignmentTable({ assignments }: Props) {
           <th className="px-3 py-2.5 font-semibold">Due date</th>
           <th className="px-3 py-2.5 font-semibold">Status</th>
           <th className="px-3 py-2.5 font-semibold text-right">Submissions</th>
+          <th className="px-3 py-2.5">
+            <span className="sr-only">Actions</span>
+          </th>
         </tr>
       </thead>
       <tbody>
@@ -41,6 +50,18 @@ export function AssignmentTable({ assignments }: Props) {
             </td>
             <td className="border-t border-gray-200 px-3 py-2.5 text-sm text-right text-gray-700">
               {assignment.num_submissions}
+            </td>
+            <td className="border-t border-gray-200 px-3 py-2.5 text-right whitespace-nowrap">
+              {assignment.actions.update && (
+                <Button
+                  variant="secondary"
+                  size="compact"
+                  title={assignmentActionText.update.description}
+                  onClick={() => onEditDuedate(assignment)}
+                >
+                  {assignmentActionText.update.label}
+                </Button>
+              )}
             </td>
           </tr>
         ))}

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { AssignmentCreate } from '@api/types';
+import type { Assignment, AssignmentCreate } from '@api/types';
 import { Alert } from '@components/ui/Alert';
 import { Button } from '@components/ui/Button';
 import { assignmentCollectionActionText } from '@domain/assignments';
@@ -8,6 +8,7 @@ import { useSessionExpired } from '@hooks/ui/useSessionExpired';
 import { getErrorMessage } from '@/lib/errorMessage';
 import { AssignmentTable } from './AssignmentTable';
 import { CreateAssignmentDialog } from './CreateAssignmentDialog';
+import { EditDuedateDialog } from './EditDuedateDialog';
 
 // The start page for now (docs/design/teacher-m4-assignments.md §1): the
 // layout is provisional until it has been tried with users.
@@ -15,6 +16,7 @@ export function AssignmentsPage() {
   const { data } = useAssignments();
   const create = useCreateAssignment();
   const [creating, setCreating] = useState(false);
+  const [editing, setEditing] = useState<Assignment | null>(null);
   const createText = assignmentCollectionActionText.create;
 
   const openCreate = () => {
@@ -51,14 +53,23 @@ export function AssignmentsPage() {
 
       <div className="px-10 py-8 max-w-5xl">
         <div className="bg-white border border-gray-200 rounded-xl p-6">
-          <AssignmentList />
+          <AssignmentList onEditDuedate={setEditing} />
         </div>
       </div>
+
+      <EditDuedateDialog
+        assignment={editing}
+        onClose={() => setEditing(null)}
+      />
     </div>
   );
 }
 
-function AssignmentList() {
+function AssignmentList({
+  onEditDuedate
+}: {
+  onEditDuedate: (assignment: Assignment) => void;
+}) {
   const { data, error, isPending } = useAssignments();
   const sessionExpired = useSessionExpired();
 
@@ -75,5 +86,10 @@ function AssignmentList() {
   if (data.assignments.length === 0) {
     return <p className="text-sm text-gray-500">No assignments yet.</p>;
   }
-  return <AssignmentTable assignments={data.assignments} />;
+  return (
+    <AssignmentTable
+      assignments={data.assignments}
+      onEditDuedate={onEditDuedate}
+    />
+  );
 }

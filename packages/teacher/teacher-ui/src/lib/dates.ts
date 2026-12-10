@@ -18,3 +18,14 @@ export function formatDuedate(duedate: string | null): string {
 export function fromDateTimeLocal(value: string): string | null {
   return value === '' ? null : new Date(value).toISOString();
 }
+
+// The other way: a UTC due date as the input's local "YYYY-MM-DDTHH:mm".
+export function toDateTimeLocal(duedate: string | null): string {
+  if (duedate === null) return '';
+  const date = new Date(duedate);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return (
+    `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}` +
+    `T${pad(date.getHours())}:${pad(date.getMinutes())}`
+  );
+}
