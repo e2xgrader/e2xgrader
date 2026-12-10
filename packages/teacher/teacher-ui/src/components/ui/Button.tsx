@@ -6,12 +6,15 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   size?: 'default' | 'compact';
 }
 
+// Hover colours only on enabled buttons: a disabled one still receives the
+// pointer, so its title (tooltip) can explain why it is disabled.
 const variantClasses: Record<NonNullable<ButtonProps['variant']>, string> = {
   primary:
-    'bg-primary text-primary-foreground border border-primary hover:bg-primary-hover hover:border-primary-hover',
+    'bg-primary text-primary-foreground border border-primary enabled:hover:bg-primary-hover enabled:hover:border-primary-hover',
   secondary:
-    'bg-white text-primary border border-primary hover:bg-primary-subtle',
-  danger: 'bg-danger text-white border border-danger hover:bg-danger-hover'
+    'bg-white text-primary border border-primary enabled:hover:bg-primary-subtle',
+  danger:
+    'bg-danger text-white border border-danger enabled:hover:bg-danger-hover'
 };
 
 // A prop, not className overrides: with Tailwind, of two conflicting classes
@@ -31,7 +34,7 @@ export function Button({
   return (
     <button
       type={type}
-      className={`rounded-lg font-semibold transition-colors disabled:opacity-50 disabled:pointer-events-none ${variantClasses[variant]} ${sizeClasses[size]} ${className}`}
+      className={`rounded-lg font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${variantClasses[variant]} ${sizeClasses[size]} ${className}`}
       {...props}
     />
   );

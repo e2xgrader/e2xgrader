@@ -34,7 +34,10 @@ written in JupyterLab, in `source/<name>/`.
    to type the assignment's name. Deleting removes the assignment's source
    folder, its generated release version and its gradebook entry. Released
    assignments, and assignments with submissions, cannot be deleted: their
-   *Delete* is not shown.
+   *Delete* is disabled, with the rule ("Only drafts without submissions can
+   be deleted.") as its tooltip. This deviates from frontend.md, which hides
+   what isn't allowed: trying it showed that hiding *Delete* on some rows made
+   *Edit due date* jump around.
 5. **Read-only course:** *New assignment*, *Edit due date* and *Delete* are
    not shown.
 

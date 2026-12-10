@@ -2,6 +2,7 @@ import type { Assignment, AssignmentStatus } from '@api/types';
 import { Button } from '@components/ui/Button';
 import {
   assignmentActionText,
+  assignmentDeleteRule,
   assignmentStatusLabels
 } from '@domain/assignments';
 import { formatDuedate } from '@/lib/dates';
@@ -13,12 +14,22 @@ const statusClasses: Record<AssignmentStatus, string> = {
 
 interface Props {
   assignments: Assignment[];
+  /** The course can be changed (context's course.writable). */
+  writable: boolean;
   onEditDuedate: (assignment: Assignment) => void;
+  onDelete: (assignment: Assignment) => void;
 }
 
 // A plain table until the layout settles (teacher-m4-assignments.md §3.3).
-// Row actions appear only where the server's actions allow them.
-export function AssignmentTable({ assignments, onEditDuedate }: Props) {
+// In a writable course every row has the same buttons, so they never move;
+// Delete is disabled where the server's actions forbid it, with the rule as
+// its tooltip (§1). A read-only course shows none: the top bar says why.
+export function AssignmentTable({
+  assignments,
+  writable,
+  onEditDuedate,
+  onDelete
+}: Props) {
   return (
     <table className="w-full border-collapse">
       <thead>
@@ -60,6 +71,22 @@ export function AssignmentTable({ assignments, onEditDuedate }: Props) {
                   onClick={() => onEditDuedate(assignment)}
                 >
                   {assignmentActionText.update.label}
+                </Button>
+              )}
+              {writable && (
+                <Button
+                  variant="danger"
+                  size="compact"
+                  className="ml-2"
+                  disabled={!assignment.actions.delete}
+                  title={
+                    assignment.actions.delete
+                      ? assignmentActionText.delete.description
+                      : assignmentDeleteRule
+                  }
+                  onClick={() => onDelete(assignment)}
+                >
+                  {assignmentActionText.delete.label}
                 </Button>
               )}
             </td>

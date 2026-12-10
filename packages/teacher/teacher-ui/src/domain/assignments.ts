@@ -37,3 +37,8 @@ export const assignmentActionText = {
       'Delete the assignment: its source folder, its generated version and its gradebook entry.'
   }
 } satisfies ActionTextMap<AssignmentActions>;
+
+// Shown on a disabled Delete. The rule itself, not a reason computed in the
+// UI: the server decides (docs/design/teacher-m4-assignments.md §1).
+export const assignmentDeleteRule =
+  'Only drafts without submissions can be deleted.';
