@@ -221,7 +221,7 @@ The proxy's own launcher entry is switched off in favour of these commands.
 | Resource | Operations |
 |---|---|
 | `context` | Course (`id`, `title`, `writable`), versions of e2xgrader and the backend (core, M3b) |
-| `assignments` | List, create, update (due date), delete |
+| `assignments` | List, create, update (due date), delete (drafts without submissions); M4, [`teacher-m4-assignments.md`](teacher-m4-assignments.md) §2 |
 | `assignments/{id}/…` | generate, release, unrelease, collect, autograde, generate feedback (with `hide_cells`), release feedback → jobs |
 | `jobs/{id}` | Status, log, result |
 | `assignments/{id}/submissions` | List, with scores |
@@ -308,7 +308,7 @@ previous one is merged.
 | M2 | App scaffold: `teacher-ui` per the `frontend.md` checklist, shell, static files, build integration, CI, JupyterLab commands | The empty app opens in a JupyterLab tab and in a browser tab, also under a JupyterHub `base_url` |
 | M3a | Service errors and security in `core` ([`teacher-m3a-service-errors-security.md`](teacher-m3a-service-errors-security.md)): errors and problem+json handlers (incl. 422), problem schemas in the OpenAPI document, XSRF check, `frame-ancestors` CSP | Every API error is a typed problem; unsafe requests without XSRF token get a 403; other sites cannot frame the service |
 | M3b | API foundation ([`teacher-m3b-api-foundation.md`](teacher-m3b-api-foundation.md)): `NbgraderBackend` skeleton (nbgrader access in one module), `context` (course with `writable`, versions), OpenAPI export per app and generated types, `client.ts` with session-expiry banner, TanStack Query | `check:api-types` passes in CI; the app shows the course, the versions and a read-only banner from `context` |
-| M4 | Assignments: list, create, edit, delete | Usable end to end |
+| M4 | Assignments ([`teacher-m4-assignments.md`](teacher-m4-assignments.md)), a minimal prototype: list, create, due date, delete of drafts; app structure decided later with users | Usable end to end |
 | M5 | Background jobs; assignment workflow: generate, release, collect, autograde, feedback | Usable end to end, including runs longer than 5 minutes |
 | M6 | Students | Usable end to end |
 | M7 | Gradebook views and CSV export | Usable end to end |
