@@ -93,7 +93,6 @@ const authoringCommandsPlugin: JupyterFrontEndPlugin<void> = {
     INotebookTracker,
     ICommandPalette,
     E2xGraderCellRegistry.IE2xGraderCellRegistry,
-    ISettingRegistry,
     IToolbarWidgetRegistry
   ],
   optional: [ITranslator],
@@ -102,7 +101,6 @@ const authoringCommandsPlugin: JupyterFrontEndPlugin<void> = {
     tracker: INotebookTracker,
     commandPalette: ICommandPalette,
     cellRegistry: E2xGraderCellRegistry.IE2xGraderCellRegistry,
-    settingsRegistry: ISettingRegistry,
     toolbarWidgetRegistry: IToolbarWidgetRegistry,
     translator?: ITranslator
   ) => {
@@ -110,10 +108,6 @@ const authoringCommandsPlugin: JupyterFrontEndPlugin<void> = {
       'JupyterLab extension @e2xgrader/teacher:authoring-commands is activated!'
     );
     const trans = (translator ?? nullTranslator).load('e2xgrader_teacher');
-    const settings: ISettingRegistry.ISettings = await settingsRegistry.load(
-      '@e2xgrader/teacher:plugin'
-    );
-    console.log(settings);
 
     console.log(_app.commands);
     _app.commands.addCommand(
