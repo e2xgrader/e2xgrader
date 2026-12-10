@@ -158,7 +158,7 @@ export namespace TeacherNotebookActions {
       cellRegistry.getPlugin(pluginId);
     if (!plugin) {
       console.warn(
-        `Unable to add plugin task. The cell plugin ${pluginId} could not be foud!`
+        `Unable to add plugin task. The cell plugin ${pluginId} could not be found!`
       );
       return;
     }
