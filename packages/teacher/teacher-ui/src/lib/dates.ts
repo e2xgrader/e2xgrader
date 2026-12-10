@@ -11,3 +11,10 @@ export function formatDuedate(duedate: string | null): string {
     ? 'No due date'
     : duedateFormat.format(new Date(duedate));
 }
+
+// <input type="datetime-local"> gives local time without a zone, e.g.
+// "2026-12-18T23:59". Date reads that form as local time; toISOString() turns
+// it into UTC with "Z", which the API needs. Empty means no due date.
+export function fromDateTimeLocal(value: string): string | null {
+  return value === '' ? null : new Date(value).toISOString();
+}
