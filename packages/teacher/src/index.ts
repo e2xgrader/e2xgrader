@@ -11,9 +11,7 @@ import {
 } from '@e2xgrader/core';
 import { ICommandPalette, IToolbarWidgetRegistry } from '@jupyterlab/apputils';
 import { ITranslator, nullTranslator } from '@jupyterlab/translation';
-import {
-  DeleteCellCommand
-} from './commands/deleteCellCommand';
+import { DeleteCellCommand } from './commands/deleteCellCommand';
 import { AddTaskDescriptionCommand } from './commands/addTaskDescriptionCommand';
 import { AddAutograderTestCommand } from './commands/addAutograderTestCommand';
 import { AddNbGraderTaskCommand } from './commands/addNbGraderTaskCommand';
@@ -60,7 +58,6 @@ const cellFactoryPlugin: JupyterFrontEndPlugin<NotebookPanel.IContentFactory> =
       return contentFactory;
     }
   };
-
 
 const authoringCommandsPlugin: JupyterFrontEndPlugin<void> = {
   id: '@e2xgrader/teacher:authoring-commands',
