@@ -5,7 +5,8 @@ import type {
   Assignment,
   AssignmentCollection,
   AssignmentCreate,
-  AssignmentUpdate
+  AssignmentUpdate,
+  JobSummary
 } from './types';
 
 const assignmentsUrl = urlJoin(config.apiUrl, 'teacher', 'assignments');
@@ -26,5 +27,8 @@ export const assignmentAPI = {
   ): Promise<Assignment> =>
     requests.patch<Assignment>(assignmentUrl(name), body),
   deleteAssignment: async (name: string): Promise<void> =>
-    requests.delete(assignmentUrl(name))
+    requests.delete(assignmentUrl(name)),
+  // Starts a background job; follow it with jobAPI.fetchJobs.
+  generateAssignment: async (name: string): Promise<JobSummary> =>
+    requests.post<JobSummary>(urlJoin(assignmentUrl(name), 'generate'))
 };
