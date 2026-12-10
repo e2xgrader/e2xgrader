@@ -12,7 +12,7 @@ import {
 import { ICommandPalette, IToolbarWidgetRegistry } from '@jupyterlab/apputils';
 import { ITranslator, nullTranslator } from '@jupyterlab/translation';
 import {
-  DeleteCellCommand /*, JUPYTERLAB_DELETE_CELL_COMMAND_ID*/
+  DeleteCellCommand
 } from './commands/deleteCellCommand';
 import { AddTaskDescriptionCommand } from './commands/addTaskDescriptionCommand';
 import { AddAutograderTestCommand } from './commands/addAutograderTestCommand';
@@ -20,8 +20,6 @@ import { AddNbGraderTaskCommand } from './commands/addNbGraderTaskCommand';
 import { ISettingRegistry } from '@jupyterlab/settingregistry';
 import { AddPluginTaskCommand } from './commands/addPluginTaskCommand';
 import { AddTaskWidget } from './AddTaskWidget';
-//import {CommandPalette} from '@lumino/widgets';
-//import {EditableCommandPalette} from "@e2xgrader/core";
 
 /**
  * Initialization data for the @e2xgrader/teacher extension.
@@ -62,27 +60,6 @@ const cellFactoryPlugin: JupyterFrontEndPlugin<NotebookPanel.IContentFactory> =
     }
   };
 
-const toolbarWidgetFactoryPlugin: JupyterFrontEndPlugin<void> = {
-  id: '@e2xgrader/teacher:toolbar-widgets',
-  description:
-    'A JupyterLab extension for toolbar widgets in e2xgrader teacher mode',
-  autoStart: true,
-  requires: [
-    IToolbarWidgetRegistry,
-    E2xGraderCellRegistry.IE2xGraderCellRegistry
-  ],
-  optional: [ITranslator],
-  activate: (
-    _app: JupyterFrontEnd,
-    toolbarWidgetRegistry: IToolbarWidgetRegistry,
-    cellRegistry: E2xGraderCellRegistry.IE2xGraderCellRegistry,
-    translator?: ITranslator
-  ) => {
-    console.log(
-      'JupyterLab extension @e2xgrader/teacher:toolbar-widgets is activated!'
-    );
-  }
-};
 
 const authoringCommandsPlugin: JupyterFrontEndPlugin<void> = {
   id: '@e2xgrader/teacher:authoring-commands',
@@ -165,16 +142,11 @@ const authoringCommandsPlugin: JupyterFrontEndPlugin<void> = {
       AddTaskWidget.WIDGET_ID,
       () => new AddTaskWidget(trans, _app.commands, cellRegistry)
     );
-
-    //const cPalette: CommandPalette = (commandPalette as EditableCommandPalette).palette;
-    //const originalDeleteCommandItem = cPalette.items.find(commandItem => commandItem.command === JUPYTERLAB_DELETE_CELL_COMMAND_ID);
-    //if(originalDeleteCommandItem) cPalette.removeItem(originalDeleteCommandItem);
   }
 };
 
 export default [
   cellFactoryPlugin,
-  toolbarWidgetFactoryPlugin,
   authoringCommandsPlugin
 ] as JupyterFrontEndPlugin<any>[];
 
