@@ -34,15 +34,8 @@ export class AddTaskNotebookFooter extends Widget {
    * Handle incoming events.
    */
   handleEvent(event: Event): void {
-    switch (event.type) {
-      case 'click':
-        this.onClick();
-        break;
-      case 'keydown':
-        if ((event as KeyboardEvent).key === 'ArrowUp') {
-          this.onArrowUp();
-          break;
-        }
+    if (event.type === 'click') {
+      this.onClick();
     }
   }
 
@@ -125,21 +118,12 @@ export class AddTaskNotebookFooter extends Widget {
     });
   }
 
-  /**
-   * On arrow up key pressed (keydown keyboard event).
-   * @deprecated To be removed in v5, this is a no-op
-   */
-  protected onArrowUp(): void {
-    // The specific behavior has been removed in https://github.com/jupyterlab/jupyterlab/pull/14796
-  }
-
   /*
    * Handle `after-detach` messages for the widget.
    */
   protected onAfterAttach(msg: Message): void {
     super.onAfterAttach(msg);
     this.node.addEventListener('click', this);
-    this.node.addEventListener('keydown', this);
   }
 
   /**
@@ -147,7 +131,6 @@ export class AddTaskNotebookFooter extends Widget {
    */
   protected onBeforeDetach(msg: Message): void {
     this.node.removeEventListener('click', this);
-    this.node.removeEventListener('keydown', this);
     super.onBeforeDetach(msg);
   }
 }
