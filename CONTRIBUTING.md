@@ -364,6 +364,7 @@ All commands run from the repository root:
 | `jlpm build`                        | Build all packages once, in dependency order              |
 | `jlpm test`                         | Run the Jest tests of all packages                        |
 | `pytest packages/core`              | Run the Python tests of core                              |
+| `pytest packages/teacher`           | Run the Python tests of teacher (teacher setup only)      |
 | `jlpm lint:check`                   | Check formatting and lint rules                           |
 | `jlpm lint`                         | Fix formatting and lint problems where possible           |
 | `jlpm deps:check` / `jlpm deps:fix` | Check / align npm dependency versions across packages     |
@@ -419,12 +420,15 @@ actual test tools. `jlpm dev` and CI install this group (`--group dev`).
 Dependency groups are never published, so users of `pip install e2xgrader`
 do not get them.
 
-Only core is listed because only core has Python tests. Change the group when:
+Every package's Python tests use these tools (core's and teacher's so far).
+**Never add a mode package** (e.g. `e2xgrader_teacher[test]`) to the group:
+`jlpm dev` installs the group in every setup, so it would put teacher into a
+student setup, and modes are never installed together. If a mode ever needs a
+test tool that core's `test` extra does not have, add the tool to core's
+extra.
 
-- **another package gets Python tests:** give it a `test` extra and add it,
-  e.g. `dev = ["e2xgrader_core[test]", "e2xgrader_teacher[test]"]`;
-- **every developer needs another Python tool:** add it directly, e.g.
-  `dev = ["e2xgrader_core[test]", "ruff", "mypy"]`.
+Change the group when **every developer needs another Python tool:** add it
+directly, e.g. `dev = ["e2xgrader_core[test]", "ruff", "mypy"]`.
 
 Then run `jlpm dev <package>` and commit `uv.lock` together with
 `pyproject.toml`.
@@ -466,13 +470,15 @@ The root `pyproject.toml` lists every internal package under
 jlpm test                                     # Jest tests of all packages
 jlpm workspace @e2xgrader/choice-cells test   # Jest tests of one package
 pytest packages/core                          # Python tests of core
+pytest packages/teacher                       # Python tests of teacher (teacher setup)
 jlpm lint:check                               # check formatting and lint rules
 jlpm lint                                     # fix what can be fixed automatically
 ```
 
 `jlpm test` runs the Jest tests of all packages, also of packages outside your
 setup. `pytest packages/core` works in every setup, because every setup
-contains core and the development tools.
+contains core and the development tools. `pytest packages/teacher` needs
+teacher installed, so it works only in the teacher setup (`jlpm dev teacher`).
 
 Linting runs once for the whole repository with one configuration (ESLint,
 Prettier, Stylelint). Packages have no lint configuration of their own, except

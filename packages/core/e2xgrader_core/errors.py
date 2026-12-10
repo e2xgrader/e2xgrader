@@ -24,6 +24,10 @@ extension members of the problem; they cannot replace the standard members.
 
 The bases themselves are ``about:blank`` problems (title = HTTP status phrase,
 RFC 9457 §4.2.1), like the HTTP errors that Starlette raises.
+
+This module holds the bases and the **noun errors** every mode can meet
+(*not found*, *exists*, *read-only*). Errors of one mode's operations live in
+that mode's ``errors.py`` and subclass these bases (docs/design/modes.md MD7).
 """
 
 # The members every problem has. Extensions (keyword arguments) cannot replace them.
@@ -74,3 +78,29 @@ class CourseNotConfigured(APIError):
 
     def __init__(self, hint: str) -> None:
         super().__init__(f"No course is configured. {hint}")
+
+
+class CourseReadOnly(Forbidden):
+    """A write in a course whose directory is read-only (the course hub's grader environment)."""
+
+    type_uri = "urn:e2xgrader:course-read-only"
+    title = "Course is read-only"
+
+    def __init__(self) -> None:
+        super().__init__("This course is read-only. Nothing can be changed.")
+
+
+class AssignmentNotFound(NotFound):
+    type_uri = "urn:e2xgrader:assignment-not-found"
+    title = "Assignment not found"
+
+    def __init__(self, name: str) -> None:
+        super().__init__(f"There is no assignment '{name}'.", assignment=name)
+
+
+class AssignmentExists(Conflict):
+    type_uri = "urn:e2xgrader:assignment-exists"
+    title = "Assignment exists"
+
+    def __init__(self, name: str) -> None:
+        super().__init__(f"An assignment '{name}' exists already.", assignment=name)

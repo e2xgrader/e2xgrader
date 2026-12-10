@@ -25,6 +25,7 @@
       "@api": ["./src/api"],
       "@api/*": ["./src/api/*"],
       "@components/*": ["./src/components/*"],
+      "@domain/*": ["./src/domain/*"],
       "@hooks/*": ["./src/hooks/*"]
     }
   },

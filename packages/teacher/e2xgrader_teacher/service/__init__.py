@@ -10,10 +10,15 @@ from pathlib import Path
 from e2xgrader_core.service.features import AppBundle, Feature
 from fastapi import APIRouter
 
+from .assignments.router import router as assignments_router
+
 # Written by teacher-ui's `vite build` (see teacher-ui/vite.config.ts).
 STATIC_DIR = Path(__file__).parent / "static" / "teacher-ui"
 
+router = APIRouter()
+router.include_router(assignments_router)
+
 feature = Feature(
-    router=APIRouter(),
+    router=router,
     app=AppBundle(directory=STATIC_DIR, title="e2xgrader"),
 )

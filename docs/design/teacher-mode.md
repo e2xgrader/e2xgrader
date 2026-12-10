@@ -59,9 +59,9 @@ The API is the stable part. Backends and storage can change behind it (D13).
 | D8 | Mode = installed package. Installing `e2xgrader_teacher` enables teacher mode. | No `activate` CLI. |
 | D9 | `core` switches off nbgrader's own UI (server extensions and labextension plugins) in every mode ([`modes.md`](modes.md) MD1). | There must be exactly one grading UI, and one place that switches nbgrader off. |
 | D10 | `teacher-ui` is a `jlpm` workspace member with its own ESLint config from `frontend.md`, and uses the repository's Prettier config. | **Deviations from `frontend.md`**: `jlpm` instead of `npm` (the monorepo is a yarn workspace); the repository's Prettier style instead of Prettier's defaults (one style in the whole repository). Smaller ones are listed in [`teacher-m2-app-scaffold.md`](teacher-m2-app-scaffold.md) §3.3. |
-| D11 | The parts of `E2XGraderAPI` that the service needs move into the nbgrader backend in `core`. The rest goes away with `core`'s Tornado APIs (M12). | Backends are shared by all modes ([`modes.md`](modes.md) §1). |
+| D11 | The parts of `E2XGraderAPI` that the service needs move into **teacher's backend**, on `core`'s nbgrader plumbing. The rest goes away with `core`'s Tornado APIs (M12). (Changed in M4.) | They are teacher verbs; `core` owns only the nouns and the plumbing ([`modes.md`](modes.md) MD7). |
 | D12 | Feature scope (git, presets, worksheet wizard, …) is decided per milestone. | See §7. |
-| D13 | **nbgrader access is contained in one module of the service** (`service/backend.py` in `core`); routes get it through a FastAPI dependency and never import nbgrader. A **backend contract** (Python `Protocol`s, our own domain models) and backend selection (entry points) come **when a second implementation exists**: first the planned e2x exchange service, as an exchange contract shared with student mode ([`student-mode.md`](student-mode.md) S5). Course metadata (`context`) comes from the backend, never from config read by the frontend (student-mode S11). (Changed in M3b, [`teacher-m3b-api-foundation.md`](teacher-m3b-api-foundation.md) §3.1.) | A contract layer with only one implementation duplicates the API models and adds a layer nobody uses yet. Containing nbgrader keeps upgrades, its quirks and error mapping in one place and routes testable with a fake. Replacing the whole server side does not need a Python contract: the OpenAPI document is that contract. |
+| D13 | **nbgrader access is contained in `backend.py` modules**: `core`'s (`service/backend.py`: config, course, writable check, nbgrader API and gradebook factories) and teacher's (`e2xgrader_teacher/service/backend.py`: teacher's operations, on `core`'s), following [`modes.md`](modes.md) MD7 (changed in M4). Routes get them through FastAPI dependencies and never import nbgrader. A **backend contract** (Python `Protocol`s, our own domain models) and backend selection (entry points) come **when a second implementation exists**: first the planned e2x exchange service, as an exchange contract shared with student mode ([`student-mode.md`](student-mode.md) S5). Course metadata (`context`) comes from the backend, never from config read by the frontend (student-mode S11). (Changed in M3b, [`teacher-m3b-api-foundation.md`](teacher-m3b-api-foundation.md) §3.1.) | A contract layer with only one implementation duplicates the API models and adds a layer nobody uses yet. Containing nbgrader keeps upgrades, its quirks and error mapping in one place and routes testable with a fake. Replacing the whole server side does not need a Python contract: the OpenAPI document is that contract. |
 | D14 | `packages/teacher` has **no Tornado server extension and no proxy entry point** of its own. It adds the feature `teacher` to the service in `core` through the `e2xgrader.features` entry point ([`modes.md`](modes.md) MD3). | The API lives in the FastAPI process, which `core` runs for every mode; nothing is left for a Tornado extension to do. |
 | D15 | Long-running operations (generate, release, collect, autograde, feedback) run as **background jobs** that the app polls. | jupyter-server-proxy cuts off requests after 300 s (spike finding), and autograding a course can take longer. |
 | D16 | The grading data API is **generic**: submissions and tasks are exposed as cells (type, metadata, rendered HTML, grade, comment), and the core queries include "one task across all submissions". | New grading views (by us or by others) should need no backend changes. People are creative with views. |
@@ -77,7 +77,7 @@ packages/core/e2xgrader_core/   shared by all modes (modes.md §4)
 ├── errors.py                   APIError hierarchy, framework-free
 ├── proxy.py                    jupyter-server-proxy entry point "e2xgrader"
 └── service/                    FastAPI
-    ├── backend.py              nbgrader access, the only module that imports nbgrader (D13)
+    ├── backend.py              nbgrader plumbing shared by all modes (D13, modes MD7)
     ├── app.py                  create_app(): core routes, features, handlers
     ├── __main__.py             started by jupyter-server-proxy
     ├── features.py             loads features from entry points (modes MD3)
@@ -92,8 +92,10 @@ packages/teacher/
 │                               commands that open the teacher app (new)
 ├── e2xgrader_teacher/
 │   ├── authoring/              ported e2xauthoring logic (pools, templates, …)
+│   ├── errors.py               teacher's verb errors (modes MD7)
 │   └── service/                the feature "teacher"
 │       ├── __init__.py         `feature`, the entry point target
+│       ├── backend.py          teacher's nbgrader operations, on core's plumbing (D13)
 │       ├── actions/            action builders
 │       └── <resource>/         router, schemas, assembler, dependencies
 └── teacher-ui/                 Vite/React app (frontend.md §2 layout)
@@ -221,7 +223,7 @@ The proxy's own launcher entry is switched off in favour of these commands.
 | Resource | Operations |
 |---|---|
 | `context` | Course (`id`, `title`, `writable`), versions of e2xgrader and the backend (core, M3b) |
-| `assignments` | List, create, update (due date), delete |
+| `assignments` | List, create, update (due date), delete (drafts without submissions); M4, [`teacher-m4-assignments.md`](teacher-m4-assignments.md) §2 |
 | `assignments/{id}/…` | generate, release, unrelease, collect, autograde, generate feedback (with `hide_cells`), release feedback → jobs |
 | `jobs/{id}` | Status, log, result |
 | `assignments/{id}/submissions` | List, with scores |
@@ -308,7 +310,7 @@ previous one is merged.
 | M2 | App scaffold: `teacher-ui` per the `frontend.md` checklist, shell, static files, build integration, CI, JupyterLab commands | The empty app opens in a JupyterLab tab and in a browser tab, also under a JupyterHub `base_url` |
 | M3a | Service errors and security in `core` ([`teacher-m3a-service-errors-security.md`](teacher-m3a-service-errors-security.md)): errors and problem+json handlers (incl. 422), problem schemas in the OpenAPI document, XSRF check, `frame-ancestors` CSP | Every API error is a typed problem; unsafe requests without XSRF token get a 403; other sites cannot frame the service |
 | M3b | API foundation ([`teacher-m3b-api-foundation.md`](teacher-m3b-api-foundation.md)): `NbgraderBackend` skeleton (nbgrader access in one module), `context` (course with `writable`, versions), OpenAPI export per app and generated types, `client.ts` with session-expiry banner, TanStack Query | `check:api-types` passes in CI; the app shows the course, the versions and a read-only banner from `context` |
-| M4 | Assignments: list, create, edit, delete | Usable end to end |
+| M4 | Assignments ([`teacher-m4-assignments.md`](teacher-m4-assignments.md)), a minimal prototype: list, create, due date, delete of drafts; app structure decided later with users | Usable end to end |
 | M5 | Background jobs; assignment workflow: generate, release, collect, autograde, feedback | Usable end to end, including runs longer than 5 minutes |
 | M6 | Students | Usable end to end |
 | M7 | Gradebook views and CSV export | Usable end to end |

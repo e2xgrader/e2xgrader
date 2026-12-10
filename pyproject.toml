@@ -63,8 +63,9 @@ e2xgrader_teacher = { workspace = true }
 # Development tools. `jlpm dev <package>` installs this group (uv sync --group dev),
 # so every development setup has the Python test and lint tools (CI uses it too).
 # Never published to PyPI. `e2xgrader_core[test]` = the tools in core's `test`
-# extra. When another package gets Python tests with a `test` extra, add it
-# here too (e.g. "e2xgrader_teacher[test]"). See CONTRIBUTING.md.
+# extra; every package's Python tests use them. Never list a mode package here
+# (e.g. "e2xgrader_teacher[test]"): the group is installed in every setup, and
+# modes must not be installed together. See CONTRIBUTING.md.
 [dependency-groups]
 dev = ["e2xgrader_core[test]", "ruff"]
 
