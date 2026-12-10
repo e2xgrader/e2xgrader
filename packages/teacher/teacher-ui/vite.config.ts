@@ -13,6 +13,7 @@ export default defineConfig({
       '@': path.resolve(import.meta.dirname, 'src'),
       '@api': path.resolve(import.meta.dirname, 'src/api'),
       '@components': path.resolve(import.meta.dirname, 'src/components'),
+      '@domain': path.resolve(import.meta.dirname, 'src/domain'),
       '@hooks': path.resolve(import.meta.dirname, 'src/hooks')
     }
   },
