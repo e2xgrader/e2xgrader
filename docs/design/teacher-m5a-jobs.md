@@ -144,13 +144,17 @@ Teacher routes, under the feature prefix `/api/v1/teacher`.
   queued or running, and not otherwise (TanStack Query's `refetchInterval`
   as a function of the data). When a job it saw active has ended, it
   invalidates the assignments. `useJob(id)` for the log dialog.
-  `useGenerateAssignment(name)` invalidates the jobs, which starts the
-  polling.
+  `useGenerateAssignment()` (the name goes to `mutate`) caches the queued job
+  at once, so a job that ends before the next fetch is still seen ending, and
+  invalidates the jobs, which starts the polling. One mutation serves every
+  row: an error to *start* a job (e.g. `409` from another tab) shows once, in
+  an alert above the table (user decision); a failed job shows in its row.
 - `domain/jobs.ts`: status labels per action (*Generating…*, *Generated*, …),
   typed against the action and status unions.
-- `AssignmentTable`: a *Generate* button next to *Edit due date* (always
-  there in a writable course, disabled while active, M4 §1.4), and the job
-  state with *Show log*. `JobLogDialog` shows the log and the error in a
+- `AssignmentTable`: a *Generate* button before *Edit due date* (always
+  there in a writable course, disabled while active, M4 §1.4), and a
+  *Student version* column: the latest generate job's state, or without one
+  *Generated* / *Not generated* from disk; with *Show log*. `JobLogDialog` shows the log and the error in a
   monospace block.
 
 ### 4.4 Tests

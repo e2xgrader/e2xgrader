@@ -43,6 +43,10 @@ export const assignmentActionText = {
   }
 } satisfies ActionTextMap<AssignmentActions>;
 
+// The student version without a job to report (read from disk).
+export const generatedText = (generated: boolean) =>
+  generated ? 'Generated' : 'Not generated';
+
 // Shown on a disabled Delete. The rule itself, not a reason computed in the
 // UI: the server decides (docs/design/teacher-m4-assignments.md §1).
 export const assignmentDeleteRule =

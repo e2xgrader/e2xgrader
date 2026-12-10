@@ -43,10 +43,12 @@ export function useDeleteAssignment(name: string) {
   });
 }
 
-export function useGenerateAssignment(name: string) {
+// Not bound to a name: one mutation serves every row, so an error to start
+// shows once, above the table (docs/design/teacher-m5a-jobs.md §4.3).
+export function useGenerateAssignment() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: () => assignmentAPI.generateAssignment(name),
+    mutationFn: (name: string) => assignmentAPI.generateAssignment(name),
     onSuccess: (job: JobSummary) => {
       // Cache the queued job at once: a job that ends before the next fetch
       // must still be seen ending, or the assignments are not reloaded

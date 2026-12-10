@@ -3,8 +3,13 @@ import type { Assignment, AssignmentCreate } from '@api/types';
 import { Alert } from '@components/ui/Alert';
 import { Button } from '@components/ui/Button';
 import { assignmentCollectionActionText } from '@domain/assignments';
-import { useAssignments, useCreateAssignment } from '@hooks/assignments';
+import {
+  useAssignments,
+  useCreateAssignment,
+  useGenerateAssignment
+} from '@hooks/assignments';
 import { useCourseContext } from '@hooks/context';
+import { useJobs } from '@hooks/jobs';
 import { useSessionExpired } from '@hooks/ui/useSessionExpired';
 import { getErrorMessage } from '@/lib/errorMessage';
 import { AssignmentTable } from './AssignmentTable';
@@ -81,6 +86,9 @@ function AssignmentList({
 }) {
   const { data, error, isPending } = useAssignments();
   const { data: context } = useCourseContext();
+  // Without jobs (e.g. not loaded yet) the rows show what is on disk.
+  const { data: jobs } = useJobs();
+  const generate = useGenerateAssignment();
   const sessionExpired = useSessionExpired();
 
   if (isPending) return <p className="text-gray-500">Loading…</p>;
@@ -97,11 +105,24 @@ function AssignmentList({
     return <p className="text-sm text-gray-500">No assignments yet.</p>;
   }
   return (
-    <AssignmentTable
-      assignments={data.assignments}
-      writable={context?.course.writable ?? false}
-      onEditDuedate={onEditDuedate}
-      onDelete={onDelete}
-    />
+    <>
+      {/* Only starting can fail here; a failed job shows in its row. */}
+      {generate.error && !sessionExpired && (
+        <div className="mb-4">
+          <Alert title={`Could not start generating ${generate.variables}`}>
+            {getErrorMessage(generate.error)}
+          </Alert>
+        </div>
+      )}
+      <AssignmentTable
+        assignments={data.assignments}
+        jobs={jobs?.jobs ?? []}
+        writable={context?.course.writable ?? false}
+        starting={generate.isPending ? generate.variables : undefined}
+        onGenerate={assignment => generate.mutate(assignment.name)}
+        onEditDuedate={onEditDuedate}
+        onDelete={onDelete}
+      />
+    </>
   );
 }
