@@ -12,3 +12,14 @@ export type ValidationProblem = Schemas['ValidationProblem'];
 export type ContextResponse = Schemas['ContextResponse'];
 export type Course = Schemas['Course'];
 export type Versions = Schemas['VersionsResponse'];
+
+// ── Assignments ───────────────────────────────────────────────────────────
+// The backend calls an assignment with its actions `AssignmentResponse`.
+export type Assignment = Schemas['AssignmentResponse'];
+export type AssignmentActions = Schemas['AssignmentActions'];
+export type AssignmentCollection = Schemas['AssignmentCollectionResponse'];
+export type AssignmentCollectionActions =
+  Schemas['AssignmentCollectionActions'];
+export type AssignmentCreate = Schemas['AssignmentCreate'];
+export type AssignmentUpdate = Schemas['AssignmentUpdate'];
+export type AssignmentStatus = Assignment['status'];
