@@ -276,6 +276,9 @@ class TaskPropertiesDialogBody extends ReactWidget {
     task: E2xGraderMetadata.IE2xGraderTaskMetadata;
     points?: number;
   } {
-    return { task: this._task, ...(this._includePoints ? {points: this._points} : {}) };
+    return {
+      task: this._task,
+      ...(this._includePoints ? { points: this._points } : {})
+    };
   }
 }
