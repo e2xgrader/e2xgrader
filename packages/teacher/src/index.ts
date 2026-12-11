@@ -84,7 +84,6 @@ const authoringCommandsPlugin: JupyterFrontEndPlugin<void> = {
     );
     const trans = (translator ?? nullTranslator).load('e2xgrader_teacher');
 
-    console.log(_app.commands);
     _app.commands.addCommand(
       DeleteCellCommand.COMMAND_ID,
       new DeleteCellCommand(_app, tracker, trans)
