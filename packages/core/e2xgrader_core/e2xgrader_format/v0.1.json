@@ -1,0 +1,51 @@
+{
+  "$schema": "http://json-schema.org/draft/2020-12/schema#",
+  "title": "e2xgrader cell metadata schema",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "description": "version of the metadata schema",
+      "type": "string",
+      "const": "0.1"
+    },
+    "type": {
+      "description": "The type of the cell.",
+      "type": "string"
+    },
+    "options": {
+      "description": "Additional options for the metadata.",
+      "type": "object",
+      "default": {}
+    },
+    "task": {
+      "description": "metadata of the task to which this cell belongs",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "id of the task",
+          "type": "string"
+        },
+        "name": {
+          "description": "human-readable name of the task",
+          "type": "string"
+        },
+        "parent_id": {
+          "description": "id of the task that is parent of this task",
+          "type": "string"
+        },
+        "color": {
+          "description": "color of the task in hex-representation",
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "is_light_color": {
+          "description": "true if the task color has a high contrast with dark colors (e.g. as a text color on top)",
+          "type": "boolean"
+        }
+      },
+      "required": ["id", "name", "color", "is_light_color"]
+    }
+  },
+  "required": ["schema_version"],
+  "additionalProperties": true
+}

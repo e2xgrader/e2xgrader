@@ -1,0 +1,25 @@
+{
+  "$schema": "http://json-schema.org/draft/2020-12/schema#",
+  "title": "e2xgrader cell metadata schema",
+  "type": "object",
+  "properties": {
+    "type": {
+      "description": "The type of the cell.",
+      "type": "string"
+    },
+    "options": {
+      "description": "Additional options for the metadata.",
+      "type": "object",
+      "default": {}
+    }
+  },
+  "required": [],
+  "not": {
+    "properties": {
+      "schema_version": {
+        "description": "the version of the cell metadata schema"
+      }
+    }
+  },
+  "additionalProperties": true
+}

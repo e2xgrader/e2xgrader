@@ -18,6 +18,7 @@ from nbgrader.preprocessors import (
     SaveCells,
 )
 
+from .check_e2x_cell_metadata import CheckE2xCellMetadata
 from .preprocess_cell import preprocess_cell
 
 
@@ -46,6 +47,7 @@ def override_preprocess(preprocessors, new_method):
 preprocessors = [
     AssignLatePenalties,
     CheckCellMetadata,
+    CheckE2xCellMetadata,
     ClearHiddenTests,
     ClearMarkScheme,
     ClearOutput,
