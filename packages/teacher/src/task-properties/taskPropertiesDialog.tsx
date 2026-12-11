@@ -203,6 +203,7 @@ class TaskPropertiesDialogBody extends ReactWidget {
     );
     const otherTaskNames: string[] = otherTasks.map(task => task.name);
     const initialPoints: number = this._points ?? 0;
+    this._points = initialPoints;
     if (!this._task.color || this._task.color === '') {
       this._task.color = TaskColorService.getInstance().getNextColor();
     }
@@ -275,6 +276,9 @@ class TaskPropertiesDialogBody extends ReactWidget {
     task: E2xGraderMetadata.IE2xGraderTaskMetadata;
     points?: number;
   } {
-    return { task: this._task, points: this._points };
+    return {
+      task: this._task,
+      ...(this._includePoints ? { points: this._points } : {})
+    };
   }
 }
