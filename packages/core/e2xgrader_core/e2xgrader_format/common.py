@@ -36,7 +36,7 @@ class BaseMetadataValidator(LoggingConfigurable):
     version_pattern = re.compile(r"^(?:0|[1-9][\d]*)(?:\.(?:0|[1-9][\d]*))?$")
 
     def __init__(self) -> None:
-        with open(os.path.join(root, "v{:d}.json".format(self.schema_version)), "r") as fh:
+        with open(os.path.join(root, f"v{self.schema_version}.json"), "r") as fh:
             self.schema = json.loads(fh.read())
 
     def upgrade_notebook_metadata(self, nb: NotebookNode) -> NotebookNode:
@@ -50,7 +50,7 @@ class BaseMetadataValidator(LoggingConfigurable):
     def validate_cell(self, cell: NotebookNode) -> None:
         if metadata_key not in cell.metadata:
             return
-        schema = cell.metadata[metadata_key].get('schema_version', 0)
+        schema = cell.metadata[metadata_key].get('schema_version', "0")
 
         version_difference = self._compare_versions(schema, self.schema_version)
 
@@ -84,13 +84,13 @@ class BaseMetadataValidator(LoggingConfigurable):
             else:
                 return 0
 
-    def _extract_version_numbers(self, version: str) -> Tuple[int, int]:
+    def _extract_version_numbers(self, version: str) -> tuple[int, int]:
         self._validate_version(version)
         parts = version.split(".")
         if len(parts) == 1: #if no sub-version was specified, use 0 instead
             parts.append(0)
-        return tuple(int(parts[0]), int(parts[1]))
+        return tuple([int(parts[0]), int(parts[1])])
 
-    def _validate_version(self, version):
+    def _validate_version(self, version: str):
         if not self.version_pattern.match(version):
             raise InvalidVersionError('The version string does not match the pattern for version strings!', version)

@@ -1,7 +1,9 @@
 import traceback
 
+from jsonschema import ValidationError
+
 from ..e2xgrader_format import MetadataValidator
-from nbformat.preprocessors import NbGraderPreprocessor
+from nbgrader.preprocessors import NbGraderPreprocessor
 from nbformat.notebooknode import NotebookNode
 from typing import Dict, Tuple
 
