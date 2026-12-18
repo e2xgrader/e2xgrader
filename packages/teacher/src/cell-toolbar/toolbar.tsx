@@ -346,11 +346,12 @@ export namespace TeacherCellToolbar {
                   }
                   key={parentTask.id}
                   style={{ backgroundColor: parentTask.color }}
+                  title={parentTask.name}
                 >
                   {parentTask.name}
                 </div>
               ))}
-              <div className={'e2xgrader-task-name'}>{taskMetadata?.name}</div>
+              <div className={'e2xgrader-task-name'} title={taskMetadata.name}>{taskMetadata?.name}</div>
               <div
                 className={'e2xgrader-task-link-button'}
                 onClick={() => this.showEditDialog()}

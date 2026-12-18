@@ -54,6 +54,13 @@
       cursor: pointer;
     }
 
+    .e2xgrader-task-name {
+      max-width: 30vw;
+      overflow-x: hidden;
+      text-overflow: ellipsis;
+      text-wrap: nowrap;
+    }
+
     .e2xgrader-task-name,
     .e2xgrader-task-link-button {
       border: none;
@@ -92,6 +99,10 @@
         0 100%
       );
       padding-right: calc(0.3rem + var(--e2x-parent-task-name-chevron-width));
+      max-width: 10vw;
+      overflow-x: hidden;
+      text-overflow: ellipsis;
+      text-wrap: nowrap;
 
       &.text-light {
         color: var(--jp-ui-inverse-font-color1);
