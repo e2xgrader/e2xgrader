@@ -5,6 +5,29 @@ from nbgrader.utils import is_solution
 import re
 import uuid
 
+TASK_COLORS = [
+    '#EF5350',
+    '#F06292',
+    '#BA68C8',
+    '#7E57C2',
+    '#5C6BC0',
+    '#42A5F5',
+    '#81D4FA',
+    '#4DD0E1',
+    '#4DB6AC',
+    '#66BB6A',
+    '#9CCC65',
+    '#D4E157',
+    '#FFEE58',
+    '#FFCA28',
+    '#FFA726',
+    '#FF7043'
+]
+
+PERCEIVED_COLOR_RED_FACTOR = 0.2126
+PERCEIVED_COLOR_GREEN_FACTOR = 0.7152
+PERCEIVED_COLOR_BLUE_FACTOR = 0.0722
+
 class MetadataValidatorV0_1(BaseMetadataValidator):
     schema_version = "0.1"
     solution_grade_ids = dict()
@@ -136,10 +159,20 @@ class MetadataValidatorV0_1(BaseMetadataValidator):
         return grade_id
 
     def _get_next_color(self) -> str:
-        return '#20ffff' #todo implement colors
+        self.task_color_index += 1
+        if self.task_color_index >= len(TASK_COLORS):
+            self.task_color_index = 0
+
+        return TASK_COLORS[self.task_color_index]
 
     def _is_light_color(self, color: str) -> bool:
-        return True #todo implement perceived brightness
+        color_matches = self.hex_color_regex.search(color)
+        if color_matches and color_matches.group(1) and color_matches.group(2) and color_matches.group(3):
+            return ((int(color_matches.group(1), 16) * PERCEIVED_COLOR_RED_FACTOR
+                    + int(color_matches.group(2), 16) * PERCEIVED_COLOR_GREEN_FACTOR
+                    + int(color_matches.group(3), 16) * PERCEIVED_COLOR_BLUE_FACTOR)
+                    >= 128)
+        return True # if the color could not be read, assume it to be a light color as a fallback
 
     def _find_parent_grade_id(self, grade_id: str) -> str|None:
         parents = [x for x in self.solution_grade_ids.keys() if grade_id.startswith(x) and grade_id != x]    # find all grade_ids that are a prefix of the current grade_id and exclude itself
