@@ -42,7 +42,7 @@ export class CellPresets {
       [NbgraderMetadata.NBGRADER_METADATA_KEY]: {
         ...NbgraderMetadata.newNbGraderMetadata(),
         ...NbgraderCellTypes.cellTypeConfigurations[nbgraderCellType],
-        ...(points ? { points: points } : {})
+        ...(Number.isFinite(points) ? { points: points } : {})
       }
     };
   }
