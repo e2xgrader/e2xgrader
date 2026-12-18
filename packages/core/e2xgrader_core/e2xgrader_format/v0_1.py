@@ -60,6 +60,9 @@ class MetadataValidatorV0_1(BaseMetadataValidator):
                     self.parent_grade_ids[grade_id]         # retrieve the task_id by the grade_id
                 ]
 
+        if meta['task']['parent_id'] is None:               # remove parent_id if it is None, as the JSON-schema expects it to be string or undefined (otherwise it would be serialized as null)
+            del meta['task']['parent_id']
+
         cell.metadata[metadata_key] = meta
         return cell
 
